@@ -1,32 +1,60 @@
 {
   "equipo": [
     {
-      "nombre": "Coordinación Regional Trasciende",
-      "rol": "Dirección y Vinculación · Región CDMX",
-      "campus": "CCM · Santa Fe · CEM",
-      "iniciales": "CR",
-      "descripcion": "Articula la estrategia general entre el Programa Trasciende, Catalyst y los tres campus."
+      "nombre": "Paúl Roldán",
+      "rol": "Coordinador Regional · Programa Trasciende",
+      "campus": "Región CDMX (CCM · Santa Fe · CEM)",
+      "iniciales": "PR",
+      "descripcion": "Coordina el Programa Trasciende y articula las iniciativas del ecosistema en los tres campus de la Región Ciudad de México.",
+      "enlaces": [
+        {
+          "label": "LinkedIn",
+          "url": "https://www.linkedin.com/in/paulroldan/"
+        },
+        {
+          "label": "paul.roldan@tec.mx",
+          "url": "mailto:paul.roldan@tec.mx"
+        }
+      ]
     },
     {
-      "nombre": "Mesa Directiva Grupo Estudiantil",
-      "rol": "Eventos y Comunidad",
-      "campus": "CCM · Santa Fe · CEM",
+      "nombre": "Mesa Directiva · Grupo Estudiantil",
+      "rol": "Grupo Estudiantil Trasciende",
+      "campus": "Campus Ciudad de México (CCM)",
       "iniciales": "GE",
-      "descripcion": "Estudiantes encargados de diseñar talleres, foros profesionales y experiencias de integración."
-    },
-    {
-      "nombre": "Coordinación Voces Trasciende",
-      "rol": "Embajadores y Comunicación",
-      "campus": "Región CDMX",
-      "iniciales": "VT",
-      "descripcion": "Representación estudiantil oficial, difusión de convocatorias y acompañamiento a nuevos ingresos."
-    },
-    {
-      "nombre": "Producción ADN Trasciende",
-      "rol": "Radio y Contenidos",
-      "campus": "Región CDMX",
-      "iniciales": "AD",
-      "descripcion": "Curaduría de invitados ExaTec, empresarios y alumnos destacados en cada episodio."
+      "descripcion": "Estudiantes encargados de organizar eventos, comunidad e iniciativas abiertas para el alumnado.",
+      "miembros": [
+        {
+          "cargo": "Presidencia",
+          "nombre": "Kevin Pascual"
+        },
+        {
+          "cargo": "Vicepresidencia",
+          "nombre": "Andrés Maldonado"
+        },
+        {
+          "cargo": "Finanzas",
+          "nombre": "Leonardo de la Rosa"
+        },
+        {
+          "cargo": "Logística",
+          "nombre": "Clara Aldrete"
+        },
+        {
+          "cargo": "Comunicación",
+          "nombre": "Carol"
+        },
+        {
+          "cargo": "Responsabilidad Social",
+          "nombre": "Emilio Martínez"
+        }
+      ],
+      "enlaces": [
+        {
+          "label": "@trasciende_tec",
+          "url": "https://www.instagram.com/trasciende_tec/"
+        }
+      ]
     }
   ],
   "aliados": [
@@ -34,11 +62,6 @@
       "nombre": "Tecnológico de Monterrey — Región CDMX",
       "tipo": "Institución Anfitriona",
       "descripcion": "Respaldo académico, espacios y vinculación en Campus Ciudad de México, Santa Fe y Estado de México."
-    },
-    {
-      "nombre": "Plataforma Kiu",
-      "tipo": "Aliado Tecnológico",
-      "descripcion": "Infraestructura móvil para publicación de actividades y sistema de puntos del Programa Trasciende."
     },
     {
       "nombre": "Comunidad ExaTec y Mentores",

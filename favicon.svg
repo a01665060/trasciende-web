@@ -1,14 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="trasciende-arrow-grad" x1="34" y1="54" x2="34" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f7a033" />
+      <stop offset="35%" stop-color="#d93463" />
+      <stop offset="68%" stop-color="#4c338a" />
+      <stop offset="100%" stop-color="#2fa0dd" />
+    </linearGradient>
+  </defs>
   <circle cx="32" cy="32" r="30" fill="#111216" />
-  <circle cx="32" cy="32" r="26" fill="none" stroke="#262b3b" stroke-width="1.5" />
-  <circle cx="49" cy="17" r="4.5" fill="#6c8bff" />
-  <text
-    x="32"
-    y="42"
-    text-anchor="middle"
-    font-family="Plus Jakarta Sans, Inter, Segoe UI, Arial, sans-serif"
-    font-size="31"
-    font-weight="800"
-    fill="#ffffff"
-  >T</text>
+  <circle cx="32" cy="32" r="28" fill="none" stroke="#262b3b" stroke-width="1.5" />
+  <polygon
+    points="46,10 44,27 38,22 26,33 42,54 15,34 33,18 28,15"
+    fill="url(#trasciende-arrow-grad)"
+  />
 </svg>

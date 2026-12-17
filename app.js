@@ -297,6 +297,14 @@ function renderInformesFilters() {
   const rail = document.getElementById("informes-filters");
   if (!rail) return;
 
+  if (!state.informes.length) {
+    state.informesAnio = "Todos";
+    rail.hidden = true;
+    rail.innerHTML = "";
+    return;
+  }
+
+  rail.hidden = false;
   const years = Array.from(
     new Set(state.informes.map((inf) => String(inf.anio || "").trim()).filter(Boolean))
   ).sort((a, b) => b.localeCompare(a));
@@ -485,7 +493,19 @@ function focusEcosystemCard(ecoId) {
 
 function renderAdnPlayer() {
   const host = document.getElementById("adn-player");
-  if (!host || !state.episodios.length) return;
+  if (!host) return;
+
+  if (!state.episodios.length) {
+    host.innerHTML = `
+      <div class="adn-coming-soon">
+        <span class="adn-now__meta">Próximamente · Primera temporada</span>
+        <div class="adn-now__title">Primera temporada en preparación</div>
+        <p class="adn-now__desc">Muy pronto estrenaremos los primeros episodios con invitados ExaTec, líderes y estudiantes destacados del Programa Trasciende.</p>
+      </div>
+    `;
+    return;
+  }
+
   const ep = state.episodios[state.player.index];
 
   host.innerHTML = `
@@ -543,6 +563,27 @@ function togglePlayback(forceState) {
 
 function renderInformes() {
   const container = document.getElementById("informes-list");
+  if (!state.informes.length) {
+    container.innerHTML = `
+      <article class="card">
+        <div class="card__meta">
+          <span class="tag tag--kiu">Próximamente</span>
+        </div>
+        <h3 class="card__title">Informes de actividades próximamente</h3>
+        <p class="card__desc">
+          Aún estamos preparando las memorias semestrales y resultados oficiales del ecosistema en la Región CDMX. Se publicarán aquí en cuanto estén disponibles.
+        </p>
+        <div class="card__footer">
+          <span class="card__date">En preparación</span>
+          <div class="card__actions">
+            <button type="button" class="btn-sm btn-sm--dark" data-go-tab="anuncios">Ver anuncios próximos</button>
+          </div>
+        </div>
+      </article>
+    `;
+    return;
+  }
+
   const filtered = state.informes.filter(
     (inf) => state.informesAnio === "Todos" || inf.anio === state.informesAnio
   );
@@ -572,20 +613,54 @@ function renderInformes() {
     .join("");
 }
 
+function renderCardLinks(enlaces) {
+  if (!Array.isArray(enlaces) || !enlaces.length) return "";
+  return `
+    <div class="card__links">
+      ${enlaces
+        .map((link) => {
+          const url = String(link.url || "");
+          const isExternal = /^https?:\/\//i.test(url);
+          const attrs = isExternal ? ` target="_blank" rel="noopener noreferrer"` : "";
+          return `<a class="card-link" href="${escapeHtml(url)}"${attrs}>${escapeHtml(link.label)}</a>`;
+        })
+        .join("")}
+    </div>
+  `;
+}
+
 function renderEquipo() {
   const container = document.getElementById("equipo-list");
   if (state.equipoSubtab === "equipo") {
     container.innerHTML = state.equipoData.equipo
-      .map(
-        (m) => `
-        <article class="card">
-          <div class="avatar">${escapeHtml(m.iniciales)}</div>
-          <h3 class="card__title">${escapeHtml(m.nombre)}</h3>
-          <span class="tag tag--neutral">${escapeHtml(m.rol)} · ${escapeHtml(m.campus)}</span>
-          <p class="card__desc">${escapeHtml(m.descripcion)}</p>
-        </article>
-      `
-      )
+      .map((m) => {
+        const rosterHtml =
+          Array.isArray(m.miembros) && m.miembros.length
+            ? `<ul class="team-roster">
+                ${m.miembros
+                  .map(
+                    (person) => `
+                  <li>
+                    <span class="team-roster__role">${escapeHtml(person.cargo)}</span>
+                    <span class="team-roster__name">${escapeHtml(person.nombre)}</span>
+                  </li>
+                `
+                  )
+                  .join("")}
+              </ul>`
+            : "";
+
+        return `
+          <article class="card">
+            <div class="avatar">${escapeHtml(m.iniciales)}</div>
+            <h3 class="card__title">${escapeHtml(m.nombre)}</h3>
+            <span class="tag tag--neutral">${escapeHtml(m.rol)} · ${escapeHtml(m.campus)}</span>
+            <p class="card__desc">${escapeHtml(m.descripcion)}</p>
+            ${rosterHtml}
+            ${renderCardLinks(m.enlaces)}
+          </article>
+        `;
+      })
       .join("");
   } else {
     container.innerHTML = state.equipoData.aliados
@@ -595,6 +670,7 @@ function renderEquipo() {
           <span class="tag tag--kiu">${escapeHtml(a.tipo)}</span>
           <h3 class="card__title">${escapeHtml(a.nombre)}</h3>
           <p class="card__desc">${escapeHtml(a.descripcion)}</p>
+          ${renderCardLinks(a.enlaces)}
         </article>
       `
       )
@@ -834,15 +910,24 @@ function applyRouteFromLocation() {
 }
 
 function openKiuModal() {
+  const hasWebApp = Boolean(KIU_CONFIG.webAppUrl);
+  const openBtn = hasWebApp
+    ? `<a class="btn btn--primary" href="${escapeHtml(KIU_CONFIG.webAppUrl)}" target="_blank" rel="noopener noreferrer">Abrir App Kiu</a>`
+    : "";
+
   openModal({
-    eyebrow: "Aplicación Oficial · Programa Trasciende",
+    eyebrow: "Aplicación Web Oficial (PWA) · Programa Trasciende",
     title: "¿Cómo funciona la App Kiu?",
     bodyHtml: `
       <p>${escapeHtml(KIU_CONFIG.scopeNote)}</p>
+      <p><strong>Acceso rápido:</strong> Es una aplicación web instalable (PWA); puedes usarla desde cualquier navegador o agregarla a la pantalla de inicio de tu celular.</p>
       <p><strong>Sistema de puntos:</strong> Al registrar tu asistencia a sesiones, talleres y vivencias del Programa Trasciende en Kiu, acumulas puntos que reconocen a los estudiantes más activos.</p>
       <p><strong>Importante:</strong> Las actividades de Catalyst, Grupo Estudiantil, Voces Trasciende, Equipos de Futbol y ADN Trasciende se difunden aquí mismo en la pestaña de Anuncios.</p>
     `,
-    footerHtml: `<button type="button" class="btn btn--primary" id="modal-ok-btn">Entendido</button>`
+    footerHtml: `
+      ${openBtn}
+      <button type="button" class="btn ${hasWebApp ? "btn--secondary" : "btn--primary"}" id="modal-ok-btn">Cerrar</button>
+    `
   });
 }
 

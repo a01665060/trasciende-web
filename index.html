@@ -59,7 +59,22 @@
   <header class="site-header">
     <div class="site-header__inner">
       <a href="#inicio" class="brand" data-go-tab="inicio">
-        <span class="brand__mark" aria-hidden="true">T</span>
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="22" height="22" aria-hidden="true">
+            <defs>
+              <linearGradient id="brand-arrow-grad" x1="34" y1="54" x2="34" y2="10" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f7a033" />
+                <stop offset="35%" stop-color="#d93463" />
+                <stop offset="68%" stop-color="#4c338a" />
+                <stop offset="100%" stop-color="#2fa0dd" />
+              </linearGradient>
+            </defs>
+            <polygon
+              points="46,10 44,27 38,22 26,33 42,54 15,34 33,18 28,15"
+              fill="url(#brand-arrow-grad)"
+            />
+          </svg>
+        </span>
         <span class="brand__text">
           <strong>Trasciende</strong>
           <small>REGIÓN CDMX</small>
@@ -369,8 +384,17 @@
 
   <footer class="site-footer">
     <div class="site-footer__inner">
-      <p><strong>Ecosistema Trasciende</strong> · Tecnológico de Monterrey, Región Ciudad de México (CCM, Santa Fe y CEM).</p>
-      <p class="footer-note">Portal informativo modular · Actualizable vía GitHub y Vercel.</p>
+      <div class="footer-brand">
+        <p><strong>Ecosistema Trasciende</strong> · Tecnológico de Monterrey, Región Ciudad de México (CCM, Santa Fe y CEM).</p>
+        <p class="footer-note">Portal informativo modular · Actualizable vía GitHub y Vercel.</p>
+      </div>
+      <nav class="footer-links" aria-label="Canales oficiales">
+        <a class="footer-link" href="https://www.instagram.com/trasciende_ccm/" target="_blank" rel="noopener noreferrer">IG Programa (@trasciende_ccm)</a>
+        <a class="footer-link" href="https://www.instagram.com/trasciende_tec/" target="_blank" rel="noopener noreferrer">IG Grupo Estudiantil (@trasciende_tec)</a>
+        <a class="footer-link" href="https://www.instagram.com/fc_trasciende/" target="_blank" rel="noopener noreferrer">IG Futbol Varonil (@fc_trasciende)</a>
+        <a class="footer-link" href="https://plataforma-trasciende-oficial.pages.dev/" target="_blank" rel="noopener noreferrer">App Kiu (PWA)</a>
+        <a class="footer-link" href="mailto:paul.roldan@tec.mx">paul.roldan@tec.mx</a>
+      </nav>
     </div>
   </footer>
 

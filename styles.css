@@ -208,14 +208,11 @@ button {
 }
 
 .brand__mark {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: var(--inv-bg);
-  color: var(--inv-text);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 0.95rem;
+  background: #111216;
+  border: 1px solid var(--border);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -956,6 +953,16 @@ html[data-theme="dark"] .theme-icon--sun {
   border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
+.adn-coming-soon {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.adn-coming-soon .adn-now__desc {
+  margin-bottom: 0;
+}
+
 .adn-now__meta {
   font-size: 0.74rem;
   text-transform: uppercase;
@@ -1088,6 +1095,64 @@ html[data-theme="dark"] .theme-icon--sun {
   font-size: 0.9rem;
 }
 
+.team-roster {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+
+.team-roster li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.86rem;
+}
+
+.team-roster__role {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.team-roster__name {
+  color: var(--text);
+  font-weight: 700;
+  text-align: right;
+}
+
+.card__links {
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.card-link:hover {
+  border-color: var(--accent);
+  background: var(--surface-alt);
+}
+
 .faq-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -1211,7 +1276,38 @@ html[data-theme="dark"] .theme-icon--sun {
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 14px;
+}
+
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.footer-link:hover {
+  border-color: var(--accent);
+  background: var(--surface-alt);
 }
 
 .toast {
@@ -1416,6 +1512,10 @@ html[data-theme="dark"] .theme-icon--sun {
     gap: 18px;
   }
 
+  #equipo-list {
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  }
+
   .bento-grid {
     grid-template-columns: repeat(12, 1fr);
     gap: 18px;
@@ -1450,6 +1550,11 @@ html[data-theme="dark"] .theme-icon--sun {
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
+    gap: 24px;
+  }
+
+  .footer-links {
+    justify-content: flex-end;
   }
 }
 

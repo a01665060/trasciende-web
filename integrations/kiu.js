@@ -8,10 +8,11 @@
 export const KIU_CONFIG = {
   enabled: false, // Cambiar a true cuando exista un endpoint oficial
   endpointUrl: "", // Ej: "https://api.kiu.example.com/v1/activities"
+  webAppUrl: "https://plataforma-trasciende-oficial.pages.dev/",
   appStoreUrl: "#",
   playStoreUrl: "#",
   scopeNote:
-    "Kiu publica exclusivamente actividades del Programa Trasciende y gestiona su sistema de puntos. No incluye Catalyst ni el resto de iniciativas del ecosistema."
+    "Kiu (aplicación web instalable / PWA) publica exclusivamente actividades del Programa Trasciende y gestiona su sistema de puntos. No incluye Catalyst ni el resto de iniciativas del ecosistema."
 };
 
 /**
