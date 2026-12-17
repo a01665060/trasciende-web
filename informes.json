@@ -1,0 +1,44 @@
+[
+  {
+    "id": "inf-2026-2",
+    "periodo": "Ago–Dic 2026",
+    "anio": "2026",
+    "titulo": "Informe Regional de Actividades — Semestre Ago–Dic 2026",
+    "campus": "Región CDMX (CCM, Santa Fe, CEM)",
+    "resumen": "Balance de participación en Programa Trasciende, Catalyst, eventos del Grupo Estudiantil y métricas de puntos Kiu.",
+    "metricas": [
+      "48 actividades realizadas",
+      "+620 estudiantes impactados",
+      "14 episodios de ADN Trasciende"
+    ],
+    "archivoUrl": "#"
+  },
+  {
+    "id": "inf-2026-1",
+    "periodo": "Feb–Jun 2026",
+    "anio": "2026",
+    "titulo": "Memoria de Impacto y Comunidad — Semestre Feb–Jun 2026",
+    "campus": "Región CDMX (CCM, Santa Fe, CEM)",
+    "resumen": "Resultados de la integración entre campus, desempeño en torneos internos de futbol y consolidación de Voces Trasciende.",
+    "metricas": [
+      "39 actividades realizadas",
+      "3 campus articulados",
+      "24 embajadores en Voces"
+    ],
+    "archivoUrl": "#"
+  },
+  {
+    "id": "inf-2025-2",
+    "periodo": "Ago–Dic 2025",
+    "anio": "2025",
+    "titulo": "Reporte Anual Ecosistema Trasciende 2025",
+    "campus": "Región CDMX (CCM, Santa Fe, CEM)",
+    "resumen": "Recopilación anual de logros, alianzas con direcciones académicas y evolución del ecosistema.",
+    "metricas": [
+      "75+ sesiones anuales",
+      "94% satisfacción estudiantil",
+      "12 aliados estratégicos"
+    ],
+    "archivoUrl": "#"
+  }
+]

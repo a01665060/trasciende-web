@@ -1,0 +1,126 @@
+[
+  {
+    "id": "anuncio-01",
+    "titulo": "Convocatoria Abierta: Generación Otoño Programa Trasciende",
+    "iniciativa": "Programa Trasciende",
+    "campus": [
+      "CCM",
+      "Santa Fe",
+      "CEM"
+    ],
+    "fecha": "Cierre: 28 de enero",
+    "categoria": "Convocatoria",
+    "destacado": true,
+    "urgente": true,
+    "kiuPoints": true,
+    "kiuLabel": "Suma 50 pts en Kiu",
+    "resumen": "Si recibiste invitación oficial, completa tu postulación para formar parte del eje central del ecosistema.",
+    "detalle": "El Programa Trasciende abre su proceso de postulación para estudiantes invitados de todas las carreras en CCM, Santa Fe y CEM. Revisa tu correo institucional para confirmar tu carta de invitación y sube tu semblanza antes de la fecha límite.",
+    "ubicacion": "Registro en línea vía App Kiu",
+    "ctaTexto": "Ver requisitos en Kiu",
+    "ctaUrl": "#kiu"
+  },
+  {
+    "id": "anuncio-02",
+    "titulo": "Workshop de Liderazgo en Ingeniería — Catalyst",
+    "iniciativa": "Catalyst",
+    "campus": [
+      "Santa Fe",
+      "CCM"
+    ],
+    "fecha": "Jueves 22 de enero · 17:00 h",
+    "categoria": "Taller",
+    "destacado": true,
+    "urgente": false,
+    "kiuPoints": false,
+    "kiuLabel": "Actividad exclusiva Catalyst (No suma en Kiu)",
+    "resumen": "Sesión práctica de resolución de retos técnicos y gestión de equipos multidisciplinarios para estudiantes de Ingeniería.",
+    "detalle": "Dirigido exclusivamente a estudiantes de Ingeniería integrados a Catalyst. Contaremos con mentores de la industria tecnológica y espacio de networking al finalizar.",
+    "ubicacion": "Auditorio de Ingeniería · Campus Santa Fe (transmisión a CCM)",
+    "ctaTexto": "Registrarme al taller",
+    "ctaUrl": "#"
+  },
+  {
+    "id": "anuncio-03",
+    "titulo": "Foro de Desarrollo Profesional y Networking",
+    "iniciativa": "Grupo Estudiantil Trasciende",
+    "campus": [
+      "CCM",
+      "Santa Fe",
+      "CEM"
+    ],
+    "fecha": "Martes 27 de enero · 18:30 h",
+    "categoria": "Evento",
+    "destacado": true,
+    "urgente": false,
+    "kiuPoints": false,
+    "kiuLabel": "Abierto a todo el ecosistema",
+    "resumen": "Panel con líderes de impacto y dinámica de mentoría rápida organizada por el Grupo Estudiantil Trasciende.",
+    "detalle": "Evento diseñado para enriquecer al alumnado en el ámbito profesional y personal. Abierto a todos los integrantes del ecosistema en los tres campus de la Región Ciudad de México.",
+    "ubicacion": "Sala Mayor · Campus Ciudad de México",
+    "ctaTexto": "Apartar lugar",
+    "ctaUrl": "#"
+  },
+  {
+    "id": "anuncio-04",
+    "titulo": "Selección de Nuevos Integrantes: Voces Trasciende",
+    "iniciativa": "Voces Trasciende",
+    "campus": [
+      "CCM",
+      "Santa Fe",
+      "CEM"
+    ],
+    "fecha": "Cierre: 3 de febrero",
+    "categoria": "Convocatoria",
+    "destacado": false,
+    "urgente": false,
+    "kiuPoints": true,
+    "kiuLabel": "Requiere actividad en Programa Trasciende (Kiu)",
+    "resumen": "Buscamos estudiantes activos en el Programa Trasciende para representar al ecosistema como embajadores oficiales.",
+    "detalle": "Voces Trasciende funge como el cuerpo de embajadores oficiales del ecosistema. Para postularte necesitas haber participado activamente en actividades del Programa Trasciende durante el último semestre.",
+    "ubicacion": "Entrevistas virtuales por campus",
+    "ctaTexto": "Postularme a Voces",
+    "ctaUrl": "#"
+  },
+  {
+    "id": "anuncio-05",
+    "titulo": "Tryouts y Registro: Equipos de Futbol de Trasciende",
+    "iniciativa": "Equipos de Futbol",
+    "campus": [
+      "CCM",
+      "CEM"
+    ],
+    "fecha": "Viernes 30 de enero · 16:00 h",
+    "categoria": "Deporte",
+    "destacado": false,
+    "urgente": false,
+    "kiuPoints": false,
+    "kiuLabel": "Actividad deportiva (No suma en Kiu)",
+    "resumen": "Súmate a las escuadras femenil y varonil que representarán a Trasciende en los torneos internos del Tec.",
+    "detalle": "No importa tu nivel de experiencia previa; buscamos compromiso, trabajo en equipo y ganas de representar a la comunidad en el torneo interno intersemestral.",
+    "ubicacion": "Cancha Sintética 2 · CCM y Estadio · CEM",
+    "ctaTexto": "Inscribirme a tryouts",
+    "ctaUrl": "#"
+  },
+  {
+    "id": "anuncio-06",
+    "titulo": "Estreno Ep. 14 de ADN Trasciende: Emprender con impacto social",
+    "iniciativa": "ADN Trasciende",
+    "campus": [
+      "CCM",
+      "Santa Fe",
+      "CEM"
+    ],
+    "fecha": "Ya disponible",
+    "categoria": "Radio / Podcast",
+    "destacado": false,
+    "urgente": false,
+    "kiuPoints": false,
+    "kiuLabel": "Escúchalo en la pestaña Ecosistema",
+    "resumen": "Conversamos con una ExaTec fundadora de tecnología cívica sobre liderazgo, resiliencia y comunidad.",
+    "detalle": "En este episodio de nuestro programa de radio exploramos cómo transformar proyectos universitarios en iniciativas con impacto real en la Ciudad de México.",
+    "ubicacion": "Radio Tec / Reproductor web",
+    "ctaTexto": "Ir al reproductor",
+    "ctaUrl": "#adn-player"
+  }
+]

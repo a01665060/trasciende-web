@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ecosistema Trasciende — Región CDMX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Aviso superior cerrable -->
+  <div id="urgent-banner" class="urgent-banner" role="region" aria-label="Aviso destacado">
+    <div class="urgent-banner__inner">
+      <span class="urgent-dot" aria-hidden="true"></span>
+      <p id="urgent-banner-text">Convocatoria abierta para Programa Trasciende · Revisa los avisos de la semana.</p>
+      <button type="button" class="urgent-banner__link" data-go-tab="anuncios">Ver avisos</button>
+      <button type="button" id="close-banner" class="urgent-banner__close" aria-label="Cerrar aviso">&times;</button>
+    </div>
+  </div>
+
+  <!-- Header fijo (móvil delgado + escritorio con navegación integrada) -->
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="#inicio" class="brand" data-go-tab="inicio">
+        <span class="brand__mark" aria-hidden="true">T</span>
+        <span class="brand__text">
+          <strong>Trasciende</strong>
+          <small>REGIÓN CDMX</small>
+        </span>
+      </a>
+
+      <!-- Navegación escritorio (>= 900px) -->
+      <nav class="desktop-nav" aria-label="Navegación principal">
+        <button type="button" class="nav-tab is-active" data-tab="inicio">Inicio</button>
+        <button type="button" class="nav-tab" data-tab="anuncios">Anuncios <span class="tab-badge" id="badge-desktop">0</span></button>
+        <button type="button" class="nav-tab" data-tab="ecosistema">Ecosistema</button>
+        <button type="button" class="nav-tab" data-tab="informes">Informes</button>
+        <button type="button" class="nav-tab" data-tab="equipo">Equipo y Aliados</button>
+        <button type="button" class="nav-tab" data-tab="faq">FAQ</button>
+      </nav>
+
+      <button type="button" id="open-kiu-btn" class="kiu-pill">
+        <span class="kiu-pill__dot" aria-hidden="true"></span>
+        App Kiu
+      </button>
+    </div>
+
+    <!-- Barra de pestañas móvil (< 900px) fija y deslizable -->
+    <nav class="mobile-tabs" aria-label="Pestañas móvil">
+      <button type="button" class="nav-tab is-active" data-tab="inicio">Inicio</button>
+      <button type="button" class="nav-tab" data-tab="anuncios">Anuncios <span class="tab-badge" id="badge-mobile">0</span></button>
+      <button type="button" class="nav-tab" data-tab="ecosistema">Ecosistema</button>
+      <button type="button" class="nav-tab" data-tab="informes">Informes</button>
+      <button type="button" class="nav-tab" data-tab="equipo">Equipo y Aliados</button>
+      <button type="button" class="nav-tab" data-tab="faq">FAQ</button>
+    </nav>
+  </header>
+
+  <main class="main-shell">
+    <!-- ==================== PESTAÑA 1: INICIO ==================== -->
+    <section id="tab-inicio" class="tab-panel is-active" aria-labelledby="hero-title">
+      <div class="hero">
+        <div class="hero__content">
+          <div class="eyebrow">Tecnológico de Monterrey · CCM · Santa Fe · CEM</div>
+          <h1 id="hero-title">Un solo punto de encuentro para el Ecosistema Trasciende.</h1>
+          <p class="hero__lead">
+            Consulta anuncios, convocatorias, informes y actividades de las 7 iniciativas que impulsan a estudiantes destacados en la Región Ciudad de México.
+          </p>
+          <div class="hero__actions">
+            <button type="button" class="btn btn--primary" data-go-tab="anuncios">Explorar anuncios</button>
+            <button type="button" class="btn btn--secondary" data-go-tab="ecosistema">Conocer las 7 iniciativas</button>
+          </div>
+          <div class="campus-strip">
+            <span>CCM</span>
+            <span>Santa Fe</span>
+            <span>CEM</span>
+          </div>
+        </div>
+
+        <!-- Ilustración orbital visible solo en escritorio (>= 900px) -->
+        <div class="hero__orbital" aria-hidden="true">
+          <div class="orbit orbit--outer"></div>
+          <div class="orbit orbit--inner"></div>
+          <button type="button" class="orbit-center" data-go-tab="ecosistema">
+            <strong>Programa<br />Trasciende</strong>
+            <span>Punto eje</span>
+          </button>
+          <button type="button" class="orbit-node node-1" data-go-tab="ecosistema">Catalyst</button>
+          <button type="button" class="orbit-node node-2" data-go-tab="ecosistema">Grupo Estudiantil</button>
+          <button type="button" class="orbit-node node-3" data-go-tab="ecosistema">Voces Trasciende</button>
+          <button type="button" class="orbit-node node-4" data-go-tab="ecosistema">Futbol</button>
+          <button type="button" class="orbit-node node-5" data-go-tab="ecosistema">App Kiu</button>
+          <button type="button" class="orbit-node node-6" data-go-tab="ecosistema">ADN Trasciende</button>
+        </div>
+      </div>
+
+      <!-- Bloque editorial asimétrico claro / obsidiana -->
+      <div class="editorial-split">
+        <div class="editorial-card editorial-card--dark">
+          <span class="pill-label pill-label--dark">Nuestra Misión</span>
+          <h2>Comunicar con claridad todo lo que sucede en la comunidad.</h2>
+          <p>
+            Mientras <strong>Kiu</strong> concentra las actividades y puntos exclusivos del Programa Trasciende, este portal reúne la agenda completa del ecosistema: Catalyst, Grupo Estudiantil, Voces Trasciende, Equipos de Futbol y ADN Trasciende.
+          </p>
+        </div>
+        <div class="editorial-card editorial-card--light">
+          <div class="metrics-grid">
+            <div class="metric">
+              <strong>7</strong>
+              <span>Iniciativas conectadas</span>
+            </div>
+            <div class="metric">
+              <strong>3</strong>
+              <span>Campus Región CDMX</span>
+            </div>
+            <div class="metric">
+              <strong>1</strong>
+              <span>Hub central de avisos</span>
+            </div>
+          </div>
+          <div class="quick-links">
+            <button type="button" class="quick-link" data-go-tab="informes">
+              <span>Ver informes de actividades</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+            <button type="button" class="quick-link" data-go-tab="faq">
+              <span>Resolver dudas frecuentes</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Destacados de la semana -->
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Lo más relevante</span>
+            <h2>Destacados de la semana</h2>
+          </div>
+          <button type="button" class="text-link" data-go-tab="anuncios">Ver todos &rarr;</button>
+        </div>
+        <div id="featured-list" class="cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 2: ANUNCIOS ==================== -->
+    <section id="tab-anuncios" class="tab-panel" aria-labelledby="anuncios-title">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Agenda y Comunicación</span>
+          <h1 id="anuncios-title">Anuncios y Actividades</h1>
+          <p class="section-sub">Filtra por campus o iniciativa. Cada aviso indica claramente si suma puntos en Kiu.</p>
+        </div>
+      </div>
+
+      <div class="filters-bar">
+        <input
+          type="search"
+          id="search-anuncios"
+          class="search-input"
+          placeholder="Buscar convocatoria, taller o campus..."
+          aria-label="Buscar anuncios"
+        />
+
+        <div class="filter-group">
+          <span class="filter-label">Campus</span>
+          <div id="campus-filters" class="chip-rail">
+            <button type="button" class="chip is-active" data-campus="Todos">Todos</button>
+            <button type="button" class="chip" data-campus="CCM">CCM</button>
+            <button type="button" class="chip" data-campus="Santa Fe">Santa Fe</button>
+            <button type="button" class="chip" data-campus="CEM">CEM</button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">Iniciativa</span>
+          <div id="iniciativa-filters" class="chip-rail">
+            <button type="button" class="chip is-active" data-iniciativa="Todas">Todas</button>
+            <button type="button" class="chip" data-iniciativa="Programa Trasciende">Programa Trasciende</button>
+            <button type="button" class="chip" data-iniciativa="Catalyst">Catalyst</button>
+            <button type="button" class="chip" data-iniciativa="Grupo Estudiantil Trasciende">Grupo Estudiantil</button>
+            <button type="button" class="chip" data-iniciativa="Voces Trasciende">Voces</button>
+            <button type="button" class="chip" data-iniciativa="Equipos de Futbol">Futbol</button>
+            <button type="button" class="chip" data-iniciativa="ADN Trasciende">ADN Radio</button>
+            <button type="button" class="chip" data-iniciativa="Guardados">Guardados</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="anuncios-count" class="results-meta"></div>
+      <div id="anuncios-list" class="cards-grid"></div>
+    </section>
+
+    <!-- ==================== PESTAÑA 3: ECOSISTEMA ==================== -->
+    <section id="tab-ecosistema" class="tab-panel" aria-labelledby="ecosistema-title">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Arquitectura de Comunidad</span>
+          <h1 id="ecosistema-title">Las 7 iniciativas de Trasciende</h1>
+          <p class="section-sub">Conoce cómo se conecta cada programa, quién puede participar y dónde se publican sus actividades.</p>
+        </div>
+      </div>
+
+      <div id="ecosistema-grid" class="bento-grid"></div>
+    </section>
+
+    <!-- ==================== PESTAÑA 4: INFORMES ==================== -->
+    <section id="tab-informes" class="tab-panel" aria-labelledby="informes-title">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Transparencia e Impacto</span>
+          <h1 id="informes-title">Informes de Actividades</h1>
+          <p class="section-sub">Consulta las memorias semestrales y resultados del ecosistema en la Región CDMX.</p>
+        </div>
+      </div>
+
+      <div id="informes-filters" class="chip-rail">
+        <button type="button" class="chip is-active" data-anio="Todos">Todos</button>
+        <button type="button" class="chip" data-anio="2026">2026</button>
+        <button type="button" class="chip" data-anio="2025">2025</button>
+      </div>
+
+      <div id="informes-list" class="cards-grid"></div>
+    </section>
+
+    <!-- ==================== PESTAÑA 5: EQUIPO Y ALIADOS ==================== -->
+    <section id="tab-equipo" class="tab-panel" aria-labelledby="equipo-title">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Personas y Red</span>
+          <h1 id="equipo-title">Equipo y Aliados</h1>
+          <p class="section-sub">Quienes hacen posible el ecosistema y las áreas que lo respaldan.</p>
+        </div>
+      </div>
+
+      <div class="segmented-control" role="tablist">
+        <button type="button" class="seg-btn is-active" data-subtab="equipo">Equipo y Liderazgo</button>
+        <button type="button" class="seg-btn" data-subtab="aliados">Aliados Estratégicos</button>
+      </div>
+
+      <div id="equipo-list" class="cards-grid"></div>
+    </section>
+
+    <!-- ==================== PESTAÑA 6: FAQ ==================== -->
+    <section id="tab-faq" class="tab-panel" aria-labelledby="faq-title">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Centro de Ayuda</span>
+          <h1 id="faq-title">Preguntas Frecuentes</h1>
+          <p class="section-sub">Respuestas rápidas sobre accesos, diferencias entre programas y uso de Kiu.</p>
+        </div>
+      </div>
+
+      <div id="faq-list" class="faq-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Ecosistema Trasciende</strong> · Tecnológico de Monterrey, Región Ciudad de México (CCM, Santa Fe y CEM).</p>
+      <p class="footer-note">Portal informativo modular · Actualizable vía GitHub y Vercel.</p>
+    </div>
+  </footer>
+
+  <!-- Modal / Bottom Sheet reutilizable -->
+  <div id="modal-backdrop" class="modal-backdrop" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <span id="modal-eyebrow" class="eyebrow"></span>
+        <button type="button" id="modal-close" class="modal-close" aria-label="Cerrar">&times;</button>
+      </div>
+      <h2 id="modal-title" class="modal-title"></h2>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

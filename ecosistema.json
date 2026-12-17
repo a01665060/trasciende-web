@@ -1,0 +1,72 @@
+[
+  {
+    "id": "programa-trasciende",
+    "nombre": "Programa Trasciende",
+    "etiqueta": "Punto Eje · Todas las carreras",
+    "acceso": "Por invitación y postulación",
+    "descripcion": "Es el corazón del ecosistema. Aquí se concentra la mayor cantidad de actividades sobre liderazgo, vivencia, aprendizaje y desarrollo integral para estudiantes destacados de todas las carreras.",
+    "kiuIntegrado": true,
+    "gridSpan": "span-8",
+    "tema": "dark"
+  },
+  {
+    "id": "catalyst",
+    "nombre": "Catalyst",
+    "etiqueta": "Exclusivo Ingeniería",
+    "acceso": "Por invitación y postulación",
+    "descripcion": "Comparte la esencia formativa del Programa Trasciende, pero está diseñado específicamente para estudiantes destacados de carreras de Ingeniería.",
+    "kiuIntegrado": false,
+    "gridSpan": "span-4",
+    "tema": "light"
+  },
+  {
+    "id": "grupo-estudiantil",
+    "nombre": "Grupo Estudiantil Trasciende",
+    "etiqueta": "Comunidad y Eventos",
+    "acceso": "Abierto a la comunidad",
+    "descripcion": "Grupo de estudiantes que diseñan y organizan eventos, foros y talleres para enriquecer al alumnado tanto en el ámbito profesional como en el personal.",
+    "kiuIntegrado": false,
+    "gridSpan": "span-4",
+    "tema": "light"
+  },
+  {
+    "id": "voces-trasciende",
+    "nombre": "Voces Trasciende",
+    "etiqueta": "Embajadores Oficiales",
+    "acceso": "Selección de alumnos activos",
+    "descripcion": "Selección de estudiantes con participación destacada en el Programa Trasciende que fungen como un símil de los Embajadores Tec, dedicados específicamente a representar y difundir Trasciende.",
+    "kiuIntegrado": true,
+    "gridSpan": "span-4",
+    "tema": "light"
+  },
+  {
+    "id": "equipos-futbol",
+    "nombre": "Equipos de Futbol de Trasciende",
+    "etiqueta": "Deporte e Integración",
+    "acceso": "Registro por torneo",
+    "descripcion": "Escuadras representativas de Trasciende que participan en los torneos internos del Tecnológico de Monterrey, fortaleciendo la integración entre campus y generaciones.",
+    "kiuIntegrado": false,
+    "gridSpan": "span-4",
+    "tema": "light"
+  },
+  {
+    "id": "kiu",
+    "nombre": "App Kiu",
+    "etiqueta": "Agenda y Puntos · Solo Programa Trasciende",
+    "acceso": "Miembros del Programa Trasciende",
+    "descripcion": "Aplicación oficial donde se anuncian únicamente las actividades del Programa Trasciende (no incluye Catalyst ni el resto de iniciativas). Cuenta con un sistema de puntos para reconocer a los estudiantes más activos.",
+    "kiuIntegrado": true,
+    "gridSpan": "span-5",
+    "tema": "accent"
+  },
+  {
+    "id": "adn-trasciende",
+    "nombre": "ADN Trasciende",
+    "etiqueta": "Programa de Radio",
+    "acceso": "Abierto a todo público",
+    "descripcion": "Programa de radio sobre el Programa Trasciende con un invitado diferente en cada episodio —ExaTec, empresarios y alumnos destacados— para conocer su historia e inspirar a la comunidad.",
+    "kiuIntegrado": false,
+    "gridSpan": "span-7",
+    "tema": "player"
+  }
+]

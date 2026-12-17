@@ -1,0 +1,54 @@
+{
+  "equipo": [
+    {
+      "nombre": "Coordinación Regional Trasciende",
+      "rol": "Dirección y Vinculación · Región CDMX",
+      "campus": "CCM · Santa Fe · CEM",
+      "iniciales": "CR",
+      "descripcion": "Articula la estrategia general entre el Programa Trasciende, Catalyst y los tres campus."
+    },
+    {
+      "nombre": "Mesa Directiva Grupo Estudiantil",
+      "rol": "Eventos y Comunidad",
+      "campus": "CCM · Santa Fe · CEM",
+      "iniciales": "GE",
+      "descripcion": "Estudiantes encargados de diseñar talleres, foros profesionales y experiencias de integración."
+    },
+    {
+      "nombre": "Coordinación Voces Trasciende",
+      "rol": "Embajadores y Comunicación",
+      "campus": "Región CDMX",
+      "iniciales": "VT",
+      "descripcion": "Representación estudiantil oficial, difusión de convocatorias y acompañamiento a nuevos ingresos."
+    },
+    {
+      "nombre": "Producción ADN Trasciende",
+      "rol": "Radio y Contenidos",
+      "campus": "Región CDMX",
+      "iniciales": "AD",
+      "descripcion": "Curaduría de invitados ExaTec, empresarios y alumnos destacados en cada episodio."
+    }
+  ],
+  "aliados": [
+    {
+      "nombre": "Tecnológico de Monterrey — Región CDMX",
+      "tipo": "Institución Anfitriona",
+      "descripcion": "Respaldo académico, espacios y vinculación en Campus Ciudad de México, Santa Fe y Estado de México."
+    },
+    {
+      "nombre": "Plataforma Kiu",
+      "tipo": "Aliado Tecnológico",
+      "descripcion": "Infraestructura móvil para publicación de actividades y sistema de puntos del Programa Trasciende."
+    },
+    {
+      "nombre": "Comunidad ExaTec y Mentores",
+      "tipo": "Red de Inspiración",
+      "descripcion": "Egresados y líderes empresariales que participan en paneles, mentorías y episodios de ADN Trasciende."
+    },
+    {
+      "nombre": "Liderazgo y Formación Estudiantil (LiFE)",
+      "tipo": "Aliado Formativo",
+      "descripcion": "Colaboración en torneos internos, grupos estudiantiles y vivencia universitaria."
+    }
+  ]
+}
