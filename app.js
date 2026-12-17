@@ -164,9 +164,11 @@ async function init() {
     state.equipoData = equipoData;
     state.faq = faq;
 
+    syncSavedIds();
     renderUrgentBanner();
     renderNextEventCountdown();
     updateBadges();
+    updateSavedChip();
     renderGeneracionFilters();
     renderInformesFilters();
     renderFeatured();
@@ -191,6 +193,24 @@ async function init() {
       </div>
     `;
   }
+}
+
+function syncSavedIds() {
+  const validIds = new Set(state.anuncios.map((a) => a.id));
+  const cleaned = state.savedIds.filter((id) => validIds.has(id));
+  if (cleaned.length !== state.savedIds.length) {
+    state.savedIds = cleaned;
+    try {
+      localStorage.setItem("trasciende_saved_ids", JSON.stringify(cleaned));
+    } catch (e) {}
+  }
+}
+
+function updateSavedChip() {
+  const chip = document.getElementById("saved-filter-chip");
+  if (!chip) return;
+  const count = state.savedIds.length;
+  chip.textContent = count > 0 ? `Guardados (${count})` : "Guardados";
 }
 
 function updateBadges() {
@@ -1233,6 +1253,7 @@ function bindGlobalEvents() {
         showToast("Aviso guardado");
       }
       localStorage.setItem("trasciende_saved_ids", JSON.stringify(state.savedIds));
+      updateSavedChip();
       renderFeatured();
       renderAnuncios();
       return;

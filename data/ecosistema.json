@@ -19,7 +19,7 @@
     "id": "catalyst",
     "nombre": "Catalyst",
     "etiqueta": "Exclusivo Ingeniería",
-    "acceso": "Por invitación y postulación",
+    "acceso": "Por invitación",
     "descripcion": "Comparte la esencia formativa del Programa Trasciende, pero está diseñado específicamente para estudiantes destacados de carreras de Ingeniería.",
     "kiuIntegrado": false,
     "gridSpan": "span-4",
