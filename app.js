@@ -2,6 +2,9 @@ import { KIU_CONFIG, fetchKiuActivities } from "./integrations/kiu.js";
 
 const VALID_TABS = new Set(["inicio", "anuncios", "ecosistema", "informes", "equipo", "faq"]);
 
+let highlightTimer = null;
+let lastModalTrigger = null;
+
 const state = {
   activeTab: "inicio",
   campus: "Todos",
@@ -105,6 +108,15 @@ function renderUrgentBanner() {
       updateUrgentBannerContent();
     }, 6000);
   }
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function normalizeText(value) {
@@ -213,28 +225,29 @@ function createAnuncioCard(item) {
   const kiuClass = item.kiuPoints ? "tag--kiu" : "tag--neutral";
   const specificGens = getGeneracionesList(item).filter((g) => g !== "Todas");
   const genTag = specificGens.length
-    ? `<span class="tag tag--gen">Solo ${specificGens.join(" / ")}</span>`
+    ? `<span class="tag tag--gen">Solo ${escapeHtml(specificGens.join(" / "))}</span>`
     : "";
+  const safeId = escapeHtml(item.id);
 
   return `
     <article class="card">
       <div class="card__meta">
-        <span class="tag">${item.iniciativa}</span>
-        <span class="tag ${kiuClass}">${item.kiuLabel}</span>
+        <span class="tag">${escapeHtml(item.iniciativa)}</span>
+        <span class="tag ${kiuClass}">${escapeHtml(item.kiuLabel)}</span>
       </div>
-      <h3 class="card__title">${item.titulo}</h3>
-      <p class="card__desc">${item.resumen}</p>
+      <h3 class="card__title">${escapeHtml(item.titulo)}</h3>
+      <p class="card__desc">${escapeHtml(item.resumen)}</p>
       <div class="card__meta">
-        <span class="tag tag--neutral">${campusText}</span>
+        <span class="tag tag--neutral">${escapeHtml(campusText)}</span>
         ${genTag}
       </div>
       <div class="card__footer">
-        <span class="card__date">${item.fecha}</span>
+        <span class="card__date">${escapeHtml(item.fecha)}</span>
         <div class="card__actions">
-          <button type="button" class="btn-sm ${isSaved ? "is-saved" : ""}" data-save-id="${item.id}">
+          <button type="button" class="btn-sm ${isSaved ? "is-saved" : ""}" data-save-id="${safeId}">
             ${isSaved ? "Guardado" : "Guardar"}
           </button>
-          <button type="button" class="btn-sm btn-sm--dark" data-detail-id="${item.id}">
+          <button type="button" class="btn-sm btn-sm--dark" data-detail-id="${safeId}">
             Ver más
           </button>
         </div>
@@ -272,8 +285,8 @@ function renderGeneracionFilters() {
   rail.innerHTML = options
     .map(
       (gen) => `
-      <button type="button" class="chip ${state.generacion === gen ? "is-active" : ""}" data-generacion="${gen}">
-        ${gen}
+      <button type="button" class="chip ${state.generacion === gen ? "is-active" : ""}" data-generacion="${escapeHtml(gen)}">
+        ${escapeHtml(gen)}
       </button>
     `
     )
@@ -296,8 +309,8 @@ function renderInformesFilters() {
   rail.innerHTML = options
     .map(
       (anio) => `
-      <button type="button" class="chip ${state.informesAnio === anio ? "is-active" : ""}" data-anio="${anio}">
-        ${anio}
+      <button type="button" class="chip ${state.informesAnio === anio ? "is-active" : ""}" data-anio="${escapeHtml(anio)}">
+        ${escapeHtml(anio)}
       </button>
     `
     )
@@ -431,14 +444,16 @@ function renderEcosistema() {
                <button type="button" class="btn-sm btn-sm--dark" data-open-kiu="true">Cómo funciona Kiu</button>
              </div>`
           : `<div class="eco-card__foot">
-               <span>Acceso: ${item.acceso}</span>
+               <span>Acceso: ${escapeHtml(item.acceso)}</span>
              </div>`;
 
+      const safeId = escapeHtml(item.id);
+
       return `
-        <article class="eco-card ${themeClass} ${item.gridSpan}">
-          <span class="eco-card__tag">${item.etiqueta}</span>
-          <h2 class="eco-card__title">${item.nombre}</h2>
-          <p class="eco-card__desc">${item.descripcion}</p>
+        <article id="eco-${safeId}" data-eco-card="${safeId}" class="eco-card ${themeClass} ${escapeHtml(item.gridSpan)}">
+          <span class="eco-card__tag">${escapeHtml(item.etiqueta)}</span>
+          <h2 class="eco-card__title">${escapeHtml(item.nombre)}</h2>
+          <p class="eco-card__desc">${escapeHtml(item.descripcion)}</p>
           ${extraBlock}
         </article>
       `;
@@ -448,6 +463,26 @@ function renderEcosistema() {
   renderAdnPlayer();
 }
 
+function focusEcosystemCard(ecoId) {
+  switchTab("ecosistema", { updateUrl: true, scroll: false });
+  const card = document.getElementById(`eco-${ecoId}`);
+  if (!card) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+
+  document.querySelectorAll(".eco-card.is-highlighted").forEach((el) => {
+    el.classList.remove("is-highlighted");
+  });
+  clearTimeout(highlightTimer);
+
+  card.scrollIntoView({ behavior: "smooth", block: "center" });
+  card.classList.add("is-highlighted");
+  highlightTimer = setTimeout(() => {
+    card.classList.remove("is-highlighted");
+  }, 2200);
+}
+
 function renderAdnPlayer() {
   const host = document.getElementById("adn-player");
   if (!host || !state.episodios.length) return;
@@ -455,14 +490,14 @@ function renderAdnPlayer() {
 
   host.innerHTML = `
     <div class="adn-now">
-      <div class="adn-now__meta">${ep.numero} · ${ep.invitado}</div>
-      <div class="adn-now__title">${ep.titulo}</div>
-      <p class="adn-now__desc">${ep.descripcion}</p>
+      <div class="adn-now__meta">${escapeHtml(ep.numero)} · ${escapeHtml(ep.invitado)}</div>
+      <div class="adn-now__title">${escapeHtml(ep.titulo)}</div>
+      <p class="adn-now__desc">${escapeHtml(ep.descripcion)}</p>
     </div>
     <div class="adn-progress-wrap">
       <span id="adn-current">${formatTime(state.player.currentTime)}</span>
-      <input type="range" id="adn-range" class="adn-range" min="0" max="${ep.duracionSegundos}" value="${state.player.currentTime}" aria-label="Progreso del episodio" />
-      <span>${ep.duracion}</span>
+      <input type="range" id="adn-range" class="adn-range" min="0" max="${escapeHtml(ep.duracionSegundos)}" value="${escapeHtml(state.player.currentTime)}" aria-label="Progreso del episodio" />
+      <span>${escapeHtml(ep.duracion)}</span>
     </div>
     <div class="adn-controls">
       <button type="button" class="adn-btn" data-adn="back">-15s</button>
@@ -474,8 +509,8 @@ function renderAdnPlayer() {
         .map(
           (item, i) => `
           <button type="button" class="adn-ep-item ${i === state.player.index ? "is-active" : ""}" data-ep-index="${i}">
-            <small>${item.numero} · ${item.duracion}</small>
-            <strong>${item.titulo}</strong>
+            <small>${escapeHtml(item.numero)} · ${escapeHtml(item.duracion)}</small>
+            <strong>${escapeHtml(item.titulo)}</strong>
           </button>
         `
         )
@@ -517,18 +552,18 @@ function renderInformes() {
       (inf) => `
       <article class="card">
         <div class="card__meta">
-          <span class="tag">${inf.periodo}</span>
-          <span class="tag tag--neutral">${inf.campus}</span>
+          <span class="tag">${escapeHtml(inf.periodo)}</span>
+          <span class="tag tag--neutral">${escapeHtml(inf.campus)}</span>
         </div>
-        <h3 class="card__title">${inf.titulo}</h3>
-        <p class="card__desc">${inf.resumen}</p>
+        <h3 class="card__title">${escapeHtml(inf.titulo)}</h3>
+        <p class="card__desc">${escapeHtml(inf.resumen)}</p>
         <div class="card__meta">
-          ${inf.metricas.map((m) => `<span class="tag tag--kiu">${m}</span>`).join("")}
+          ${inf.metricas.map((m) => `<span class="tag tag--kiu">${escapeHtml(m)}</span>`).join("")}
         </div>
         <div class="card__footer">
           <span class="card__date">Documento oficial</span>
           <div class="card__actions">
-            <button type="button" class="btn-sm btn-sm--dark" data-informe-id="${inf.id}">Vista previa</button>
+            <button type="button" class="btn-sm btn-sm--dark" data-informe-id="${escapeHtml(inf.id)}">Vista previa</button>
           </div>
         </div>
       </article>
@@ -544,10 +579,10 @@ function renderEquipo() {
       .map(
         (m) => `
         <article class="card">
-          <div class="avatar">${m.iniciales}</div>
-          <h3 class="card__title">${m.nombre}</h3>
-          <span class="tag tag--neutral">${m.rol} · ${m.campus}</span>
-          <p class="card__desc">${m.descripcion}</p>
+          <div class="avatar">${escapeHtml(m.iniciales)}</div>
+          <h3 class="card__title">${escapeHtml(m.nombre)}</h3>
+          <span class="tag tag--neutral">${escapeHtml(m.rol)} · ${escapeHtml(m.campus)}</span>
+          <p class="card__desc">${escapeHtml(m.descripcion)}</p>
         </article>
       `
       )
@@ -557,9 +592,9 @@ function renderEquipo() {
       .map(
         (a) => `
         <article class="card">
-          <span class="tag tag--kiu">${a.tipo}</span>
-          <h3 class="card__title">${a.nombre}</h3>
-          <p class="card__desc">${a.descripcion}</p>
+          <span class="tag tag--kiu">${escapeHtml(a.tipo)}</span>
+          <h3 class="card__title">${escapeHtml(a.nombre)}</h3>
+          <p class="card__desc">${escapeHtml(a.descripcion)}</p>
         </article>
       `
       )
@@ -574,10 +609,10 @@ function renderFaq() {
       (item, idx) => `
       <div class="faq-item ${idx === 0 ? "is-open" : ""}">
         <button type="button" class="faq-trigger" aria-expanded="${idx === 0}">
-          <span>${item.pregunta}</span>
+          <span>${escapeHtml(item.pregunta)}</span>
           <span aria-hidden="true">+</span>
         </button>
-        <div class="faq-answer">${item.respuesta}</div>
+        <div class="faq-answer">${escapeHtml(item.respuesta)}</div>
       </div>
     `
     )
@@ -713,10 +748,11 @@ function openAnuncioModal(item, { updateUrl = true } = {}) {
   const gens = getGeneracionesList(item).filter((g) => g !== "Todas");
   const genDisplay = gens.length ? `Solo ${gens.join(" / ")}` : "Todas las generaciones";
   const hasCalendar = Boolean(item.calendario && item.calendario.inicio);
+  const safeId = escapeHtml(item.id);
   const calendarButtons = hasCalendar
     ? `
-      <a class="btn btn--secondary" href="${buildGoogleCalendarUrl(item)}" target="_blank" rel="noopener noreferrer">Google Calendar</a>
-      <button type="button" class="btn btn--ghost" data-ics-id="${item.id}">Descargar .ics</button>
+      <a class="btn btn--secondary" href="${escapeHtml(buildGoogleCalendarUrl(item))}" target="_blank" rel="noopener noreferrer">Google Calendar</a>
+      <button type="button" class="btn btn--ghost" data-ics-id="${safeId}">Descargar .ics</button>
     `
     : "";
 
@@ -724,15 +760,15 @@ function openAnuncioModal(item, { updateUrl = true } = {}) {
     eyebrow: `${item.iniciativa} · ${item.campus.join(" / ")}`,
     title: item.titulo,
     bodyHtml: `
-      <p><strong>Fecha:</strong> ${item.fecha}</p>
-      <p><strong>Generación:</strong> ${genDisplay}</p>
-      <p><strong>Ubicación:</strong> ${item.ubicacion}</p>
-      <p><strong>Kiu:</strong> ${item.kiuLabel}</p>
-      <p>${item.detalle}</p>
+      <p><strong>Fecha:</strong> ${escapeHtml(item.fecha)}</p>
+      <p><strong>Generación:</strong> ${escapeHtml(genDisplay)}</p>
+      <p><strong>Ubicación:</strong> ${escapeHtml(item.ubicacion)}</p>
+      <p><strong>Kiu:</strong> ${escapeHtml(item.kiuLabel)}</p>
+      <p>${escapeHtml(item.detalle)}</p>
     `,
     footerHtml: `
-      <button type="button" class="btn btn--primary" id="modal-ok-btn">${item.ctaTexto}</button>
-      <button type="button" class="btn btn--secondary" data-share-id="${item.id}">Compartir enlace</button>
+      <button type="button" class="btn btn--primary" id="modal-ok-btn">${escapeHtml(item.ctaTexto)}</button>
+      <button type="button" class="btn btn--secondary" data-share-id="${safeId}">Compartir enlace</button>
       ${calendarButtons}
     `
   });
@@ -746,18 +782,34 @@ function openAnuncioModal(item, { updateUrl = true } = {}) {
 }
 
 function openModal({ eyebrow, title, bodyHtml, footerHtml }) {
+  const backdrop = document.getElementById("modal-backdrop");
+  if (backdrop.hidden && document.activeElement instanceof HTMLElement) {
+    lastModalTrigger = document.activeElement;
+  }
   document.getElementById("modal-eyebrow").textContent = eyebrow;
   document.getElementById("modal-title").textContent = title;
   document.getElementById("modal-body").innerHTML = bodyHtml;
   document.getElementById("modal-footer").innerHTML = footerHtml;
-  document.getElementById("modal-backdrop").hidden = false;
+  backdrop.hidden = false;
+  document.body.classList.add("modal-open");
+  const closeBtn = document.getElementById("modal-close");
+  if (closeBtn) {
+    closeBtn.focus({ preventScroll: true });
+  }
 }
 
 function closeModal({ updateUrl = true } = {}) {
-  document.getElementById("modal-backdrop").hidden = true;
+  const backdrop = document.getElementById("modal-backdrop");
+  const wasOpen = !backdrop.hidden;
+  backdrop.hidden = true;
+  document.body.classList.remove("modal-open");
   if (updateUrl && new URLSearchParams(window.location.search).has("evento")) {
     history.replaceState(null, "", `${window.location.pathname}#${state.activeTab}`);
   }
+  if (wasOpen && lastModalTrigger && lastModalTrigger.isConnected) {
+    lastModalTrigger.focus({ preventScroll: true });
+  }
+  lastModalTrigger = null;
 }
 
 function applyRouteFromLocation() {
@@ -786,7 +838,7 @@ function openKiuModal() {
     eyebrow: "Aplicación Oficial · Programa Trasciende",
     title: "¿Cómo funciona la App Kiu?",
     bodyHtml: `
-      <p>${KIU_CONFIG.scopeNote}</p>
+      <p>${escapeHtml(KIU_CONFIG.scopeNote)}</p>
       <p><strong>Sistema de puntos:</strong> Al registrar tu asistencia a sesiones, talleres y vivencias del Programa Trasciende en Kiu, acumulas puntos que reconocen a los estudiantes más activos.</p>
       <p><strong>Importante:</strong> Las actividades de Catalyst, Grupo Estudiantil, Voces Trasciende, Equipos de Futbol y ADN Trasciende se difunden aquí mismo en la pestaña de Anuncios.</p>
     `,
@@ -815,7 +867,11 @@ function bindGlobalEvents() {
     const goTab = e.target.closest("[data-go-tab]");
     if (goTab) {
       e.preventDefault();
-      switchTab(goTab.dataset.goTab);
+      if (goTab.dataset.ecoId) {
+        focusEcosystemCard(goTab.dataset.ecoId);
+      } else {
+        switchTab(goTab.dataset.goTab);
+      }
       return;
     }
 
@@ -938,8 +994,8 @@ function bindGlobalEvents() {
         eyebrow: `${inf.periodo} · ${inf.campus}`,
         title: inf.titulo,
         bodyHtml: `
-          <p>${inf.resumen}</p>
-          <ul>${inf.metricas.map((m) => `<li>${m}</li>`).join("")}</ul>
+          <p>${escapeHtml(inf.resumen)}</p>
+          <ul>${inf.metricas.map((m) => `<li>${escapeHtml(m)}</li>`).join("")}</ul>
         `,
         footerHtml: `
           <button type="button" class="btn btn--primary" id="download-inf-btn">Descargar PDF</button>
@@ -992,6 +1048,15 @@ function bindGlobalEvents() {
   document.getElementById("search-anuncios").addEventListener("input", (e) => {
     state.search = e.target.value;
     renderAnuncios();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      const backdrop = document.getElementById("modal-backdrop");
+      if (backdrop && !backdrop.hidden) {
+        closeModal();
+      }
+    }
   });
 
   document.addEventListener("input", (e) => {

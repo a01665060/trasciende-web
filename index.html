@@ -133,6 +133,29 @@
           </div>
         </div>
 
+        <!-- Vista compacta interactiva de las 7 iniciativas solo en móvil (< 900px) -->
+        <div class="hero__mobile-eco" aria-label="Las 7 iniciativas del Ecosistema Trasciende">
+          <div class="mobile-eco__head">
+            <span class="mobile-eco__eyebrow">Las 7 iniciativas</span>
+            <span class="mobile-eco__hint">Toca una para explorar</span>
+          </div>
+          <button type="button" class="mobile-eco__core" data-go-tab="ecosistema" data-eco-id="programa-trasciende">
+            <span>
+              <strong>Programa Trasciende</strong>
+              <small>Corazón del ecosistema · Todas las carreras</small>
+            </span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+          <div class="mobile-eco__grid">
+            <button type="button" class="mobile-eco__pill" data-go-tab="ecosistema" data-eco-id="catalyst">Catalyst</button>
+            <button type="button" class="mobile-eco__pill" data-go-tab="ecosistema" data-eco-id="grupo-estudiantil">Grupo Estudiantil</button>
+            <button type="button" class="mobile-eco__pill" data-go-tab="ecosistema" data-eco-id="voces-trasciende">Voces Trasciende</button>
+            <button type="button" class="mobile-eco__pill" data-go-tab="ecosistema" data-eco-id="equipos-futbol">Futbol</button>
+            <button type="button" class="mobile-eco__pill" data-go-tab="ecosistema" data-eco-id="kiu">App Kiu</button>
+            <button type="button" class="mobile-eco__pill" data-go-tab="ecosistema" data-eco-id="adn-trasciende">ADN Trasciende</button>
+          </div>
+        </div>
+
         <!-- Ilustración orbital visible solo en escritorio (>= 900px) -->
         <div class="hero__orbital" aria-label="Diagrama orbital del Ecosistema Trasciende">
           <div class="orbit-ring orbit-ring--1" aria-hidden="true"></div>
@@ -142,40 +165,40 @@
           <!-- Nivel 1 (órbita interna) -->
           <div class="orbit-track orbit-track--1" style="--start: 0deg;">
             <div class="orbit-arm">
-              <button type="button" class="orbit-node" data-go-tab="ecosistema">App Kiu</button>
+              <button type="button" class="orbit-node" data-go-tab="ecosistema" data-eco-id="kiu">App Kiu</button>
             </div>
           </div>
           <div class="orbit-track orbit-track--1" style="--start: 180deg;">
             <div class="orbit-arm">
-              <button type="button" class="orbit-node" data-go-tab="ecosistema">Catalyst</button>
+              <button type="button" class="orbit-node" data-go-tab="ecosistema" data-eco-id="catalyst">Catalyst</button>
             </div>
           </div>
 
           <!-- Nivel 2 (órbita media) -->
           <div class="orbit-track orbit-track--2" style="--start: 60deg;">
             <div class="orbit-arm">
-              <button type="button" class="orbit-node" data-go-tab="ecosistema">Voces Trasciende</button>
+              <button type="button" class="orbit-node" data-go-tab="ecosistema" data-eco-id="voces-trasciende">Voces Trasciende</button>
             </div>
           </div>
           <div class="orbit-track orbit-track--2" style="--start: 240deg;">
             <div class="orbit-arm">
-              <button type="button" class="orbit-node" data-go-tab="ecosistema">Futbol</button>
+              <button type="button" class="orbit-node" data-go-tab="ecosistema" data-eco-id="equipos-futbol">Futbol</button>
             </div>
           </div>
 
           <!-- Nivel 3 (órbita externa) -->
           <div class="orbit-track orbit-track--3" style="--start: 120deg;">
             <div class="orbit-arm">
-              <button type="button" class="orbit-node" data-go-tab="ecosistema">Grupo Estudiantil</button>
+              <button type="button" class="orbit-node" data-go-tab="ecosistema" data-eco-id="grupo-estudiantil">Grupo Estudiantil</button>
             </div>
           </div>
           <div class="orbit-track orbit-track--3" style="--start: 300deg;">
             <div class="orbit-arm">
-              <button type="button" class="orbit-node" data-go-tab="ecosistema">ADN Trasciende</button>
+              <button type="button" class="orbit-node" data-go-tab="ecosistema" data-eco-id="adn-trasciende">ADN Trasciende</button>
             </div>
           </div>
 
-          <button type="button" class="orbit-center" data-go-tab="ecosistema">
+          <button type="button" class="orbit-center" data-go-tab="ecosistema" data-eco-id="programa-trasciende">
             <strong>Programa<br />Trasciende</strong>
           </button>
         </div>
@@ -369,5 +392,9 @@
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script type="module" src="./app.js"></script>
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

@@ -105,6 +105,10 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+body.modal-open {
+  overflow: hidden;
+}
+
 h1, h2, h3 {
   font-family: var(--font-display);
   margin: 0;
@@ -490,6 +494,85 @@ html[data-theme="dark"] .theme-icon--sun {
   display: none;
 }
 
+.hero__mobile-eco {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mobile-eco__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mobile-eco__eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.mobile-eco__hint {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.mobile-eco__core {
+  width: 100%;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  background: var(--orbit-center-bg);
+  color: var(--orbit-center-text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  box-shadow: 0 8px 20px var(--orbit-center-shadow);
+}
+
+.mobile-eco__core strong {
+  display: block;
+  font-size: 0.92rem;
+}
+
+.mobile-eco__core small {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.mobile-eco__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mobile-eco__pill {
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  padding: 9px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.mobile-eco__pill:hover {
+  border-color: var(--accent);
+}
+
 /* ==================== BLOQUE EDITORIAL ==================== */
 .editorial-split {
   display: grid;
@@ -808,6 +891,12 @@ html[data-theme="dark"] .theme-icon--sun {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.eco-card.is-highlighted {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent), 0 14px 30px var(--orbit-shadow);
 }
 
 .eco-card--dark {
@@ -1186,6 +1275,10 @@ html[data-theme="dark"] .theme-icon--sun {
     display: block;
     position: relative;
     height: 330px;
+  }
+
+  .hero__mobile-eco {
+    display: none;
   }
 
   .orbit-ring {
