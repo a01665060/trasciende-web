@@ -1,9 +1,12 @@
 import { KIU_CONFIG, fetchKiuActivities } from "./integrations/kiu.js";
 
+const VALID_TABS = new Set(["inicio", "anuncios", "ecosistema", "informes", "equipo", "faq"]);
+
 const state = {
   activeTab: "inicio",
   campus: "Todos",
   iniciativa: "Todas",
+  generacion: "Todas",
   search: "",
   informesAnio: "Todos",
   equipoSubtab: "equipo",
@@ -104,6 +107,23 @@ function renderUrgentBanner() {
   }
 }
 
+function normalizeText(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+function getGeneracionesList(item) {
+  if (Array.isArray(item.generacion) && item.generacion.length) {
+    return item.generacion;
+  }
+  if (typeof item.generacion === "string" && item.generacion.trim()) {
+    return [item.generacion.trim()];
+  }
+  return ["Todas"];
+}
+
 async function loadJSON(path) {
   const res = await fetch(path);
   if (!res.ok) throw new Error(`No se pudo cargar ${path}`);
@@ -133,6 +153,8 @@ async function init() {
 
     renderUrgentBanner();
     updateBadges();
+    renderGeneracionFilters();
+    renderInformesFilters();
     renderFeatured();
     renderAnuncios();
     renderEcosistema();
@@ -140,6 +162,9 @@ async function init() {
     renderEquipo();
     renderFaq();
     bindGlobalEvents();
+    applyRouteFromLocation();
+    window.addEventListener("popstate", applyRouteFromLocation);
+    window.addEventListener("hashchange", applyRouteFromLocation);
   } catch (err) {
     console.error(err);
     document.querySelector(".main-shell").innerHTML = `
@@ -160,21 +185,36 @@ function updateBadges() {
   document.getElementById("badge-mobile").textContent = count;
 }
 
-function switchTab(tabName) {
-  state.activeTab = tabName;
+function switchTab(tabName, { updateUrl = true, scroll = true } = {}) {
+  const safeTab = VALID_TABS.has(tabName) ? tabName : "inicio";
+  state.activeTab = safeTab;
   document.querySelectorAll(".tab-panel").forEach((panel) => {
-    panel.classList.toggle("is-active", panel.id === `tab-${tabName}`);
+    panel.classList.toggle("is-active", panel.id === `tab-${safeTab}`);
   });
   document.querySelectorAll(".nav-tab").forEach((btn) => {
-    btn.classList.toggle("is-active", btn.dataset.tab === tabName);
+    btn.classList.toggle("is-active", btn.dataset.tab === safeTab);
   });
-  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  if (updateUrl) {
+    const nextUrl = `${window.location.pathname}#${safeTab}`;
+    if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== nextUrl) {
+      history.pushState(null, "", nextUrl);
+    }
+  }
+
+  if (scroll) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 }
 
 function createAnuncioCard(item) {
   const isSaved = state.savedIds.includes(item.id);
   const campusText = item.campus.join(" · ");
   const kiuClass = item.kiuPoints ? "tag--kiu" : "tag--neutral";
+  const specificGens = getGeneracionesList(item).filter((g) => g !== "Todas");
+  const genTag = specificGens.length
+    ? `<span class="tag tag--gen">Solo ${specificGens.join(" / ")}</span>`
+    : "";
 
   return `
     <article class="card">
@@ -186,6 +226,7 @@ function createAnuncioCard(item) {
       <p class="card__desc">${item.resumen}</p>
       <div class="card__meta">
         <span class="tag tag--neutral">${campusText}</span>
+        ${genTag}
       </div>
       <div class="card__footer">
         <span class="card__date">${item.fecha}</span>
@@ -202,6 +243,91 @@ function createAnuncioCard(item) {
   `;
 }
 
+function renderGeneracionFilters() {
+  const group = document.getElementById("generacion-filter-group");
+  const rail = document.getElementById("generacion-filters");
+  if (!group || !rail) return;
+
+  const gens = Array.from(
+    new Set(
+      state.anuncios
+        .flatMap((item) => getGeneracionesList(item))
+        .filter((g) => g && g !== "Todas")
+    )
+  ).sort((a, b) => a.localeCompare(b, "es"));
+
+  if (!gens.length) {
+    state.generacion = "Todas";
+    group.hidden = true;
+    rail.innerHTML = "";
+    return;
+  }
+
+  group.hidden = false;
+  if (state.generacion !== "Todas" && !gens.includes(state.generacion)) {
+    state.generacion = "Todas";
+  }
+
+  const options = ["Todas", ...gens];
+  rail.innerHTML = options
+    .map(
+      (gen) => `
+      <button type="button" class="chip ${state.generacion === gen ? "is-active" : ""}" data-generacion="${gen}">
+        ${gen}
+      </button>
+    `
+    )
+    .join("");
+}
+
+function renderInformesFilters() {
+  const rail = document.getElementById("informes-filters");
+  if (!rail) return;
+
+  const years = Array.from(
+    new Set(state.informes.map((inf) => String(inf.anio || "").trim()).filter(Boolean))
+  ).sort((a, b) => b.localeCompare(a));
+
+  if (state.informesAnio !== "Todos" && !years.includes(state.informesAnio)) {
+    state.informesAnio = "Todos";
+  }
+
+  const options = ["Todos", ...years];
+  rail.innerHTML = options
+    .map(
+      (anio) => `
+      <button type="button" class="chip ${state.informesAnio === anio ? "is-active" : ""}" data-anio="${anio}">
+        ${anio}
+      </button>
+    `
+    )
+    .join("");
+}
+
+function clearAnunciosFilters() {
+  state.campus = "Todos";
+  state.iniciativa = "Todas";
+  state.generacion = "Todas";
+  state.search = "";
+
+  const searchInput = document.getElementById("search-anuncios");
+  if (searchInput) {
+    searchInput.value = "";
+  }
+
+  document.querySelectorAll("#campus-filters .chip").forEach((c) => {
+    c.classList.toggle("is-active", c.dataset.campus === "Todos");
+  });
+  document.querySelectorAll("#iniciativa-filters .chip").forEach((c) => {
+    c.classList.toggle("is-active", c.dataset.iniciativa === "Todas");
+  });
+  document.querySelectorAll("#generacion-filters .chip").forEach((c) => {
+    c.classList.toggle("is-active", c.dataset.generacion === "Todas");
+  });
+
+  renderAnuncios();
+}
+
 function renderFeatured() {
   const container = document.getElementById("featured-list");
   const featured = state.anuncios.filter((a) => a.destacado).slice(0, 3);
@@ -211,7 +337,7 @@ function renderFeatured() {
 function renderAnuncios() {
   const container = document.getElementById("anuncios-list");
   const meta = document.getElementById("anuncios-count");
-  const q = state.search.trim().toLowerCase();
+  const q = normalizeText(state.search.trim());
 
   const filtered = state.anuncios.filter((item) => {
     const matchCampus = state.campus === "Todos" || item.campus.includes(state.campus);
@@ -221,18 +347,60 @@ function renderAnuncios() {
         : state.iniciativa === "Guardados"
         ? state.savedIds.includes(item.id)
         : item.iniciativa === state.iniciativa;
-    const matchSearch =
-      !q ||
-      item.titulo.toLowerCase().includes(q) ||
-      item.resumen.toLowerCase().includes(q) ||
-      item.iniciativa.toLowerCase().includes(q);
-    return matchCampus && matchIni && matchSearch;
+
+    const itemGens = getGeneracionesList(item);
+    const matchGen =
+      state.generacion === "Todas" ||
+      itemGens.includes("Todas") ||
+      itemGens.includes(state.generacion);
+
+    const searchableText = normalizeText(
+      [
+        item.titulo,
+        item.resumen,
+        item.detalle,
+        item.iniciativa,
+        item.categoria,
+        item.ubicacion,
+        item.fecha,
+        item.kiuLabel,
+        ...itemGens,
+        ...item.campus
+      ].join(" ")
+    );
+    const matchSearch = !q || searchableText.includes(q);
+    return matchCampus && matchIni && matchGen && matchSearch;
   });
 
-  meta.textContent = `Mostrando ${filtered.length} de ${state.anuncios.length} avisos`;
+  const hasActiveFilters =
+    state.campus !== "Todos" ||
+    state.iniciativa !== "Todas" ||
+    state.generacion !== "Todas" ||
+    state.search.trim() !== "";
+
+  meta.innerHTML = `
+    <span>Mostrando ${filtered.length} de ${state.anuncios.length} avisos</span>
+    ${
+      hasActiveFilters
+        ? `<button type="button" class="clear-filters-btn" data-clear-filters="true">Limpiar filtros</button>`
+        : ""
+    }
+  `;
+
   container.innerHTML = filtered.length
     ? filtered.map(createAnuncioCard).join("")
-    : `<div class="card"><p class="card__desc">No hay anuncios que coincidan con esos filtros.</p></div>`;
+    : `
+      <div class="card">
+        <p class="card__desc">No hay anuncios que coincidan con esos filtros.</p>
+        ${
+          hasActiveFilters
+            ? `<div class="empty-state-actions">
+                 <button type="button" class="btn-sm btn-sm--dark" data-clear-filters="true">Limpiar filtros</button>
+               </div>`
+            : ""
+        }
+      </div>
+    `;
 }
 
 function formatTime(sec) {
@@ -416,6 +584,167 @@ function renderFaq() {
     .join("");
 }
 
+function formatCalendarDate(str, allDay) {
+  const clean = String(str || "").trim();
+  if (allDay) {
+    return clean.slice(0, 10).replace(/-/g, "");
+  }
+  const [datePart, timePart = "09:00"] = clean.split("T");
+  const dateDigits = datePart.replace(/-/g, "");
+  const timeDigits = timePart.replace(/:/g, "").slice(0, 4).padEnd(4, "0");
+  return `${dateDigits}T${timeDigits}00`;
+}
+
+function buildGoogleCalendarUrl(item) {
+  const cal = item.calendario;
+  const allDay = Boolean(cal.todoElDia);
+  const start = formatCalendarDate(cal.inicio, allDay);
+  const end = formatCalendarDate(cal.fin || cal.inicio, allDay);
+
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: item.titulo,
+    dates: `${start}/${end}`,
+    details: `${item.detalle}\n\nMás info: ${buildEventShareUrl(item.id)}`,
+    location: item.ubicacion || ""
+  });
+
+  if (!allDay) {
+    params.set("ctz", "America/Mexico_City");
+  }
+
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+function escapeIcsText(value) {
+  return String(value || "")
+    .replace(/\\/g, "\\\\")
+    .replace(/\r?\n/g, "\\n")
+    .replace(/,/g, "\\,")
+    .replace(/;/g, "\\;");
+}
+
+function downloadIcsFile(item) {
+  const cal = item.calendario;
+  if (!cal || !cal.inicio) return;
+
+  const allDay = Boolean(cal.todoElDia);
+  const dtStart = formatCalendarDate(cal.inicio, allDay);
+  const dtEnd = formatCalendarDate(cal.fin || cal.inicio, allDay);
+  const dtStamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  const startLine = allDay ? `DTSTART;VALUE=DATE:${dtStart}` : `DTSTART:${dtStart}`;
+  const endLine = allDay ? `DTEND;VALUE=DATE:${dtEnd}` : `DTEND:${dtEnd}`;
+
+  const icsLines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Ecosistema Trasciende//Portal Web//ES",
+    "CALSCALE:GREGORIAN",
+    "BEGIN:VEVENT",
+    `UID:${item.id}@trasciende-web`,
+    `DTSTAMP:${dtStamp}`,
+    startLine,
+    endLine,
+    `SUMMARY:${escapeIcsText(item.titulo)}`,
+    `DESCRIPTION:${escapeIcsText(`${item.detalle}\n\nEnlace: ${buildEventShareUrl(item.id)}`)}`,
+    `LOCATION:${escapeIcsText(item.ubicacion || "")}`,
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ].join("\r\n");
+
+  const blob = new Blob([icsLines], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${item.id}.ics`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+  showToast("Evento descargado (.ics)");
+}
+
+function buildEventShareUrl(itemId) {
+  return `${window.location.origin}${window.location.pathname}?evento=${encodeURIComponent(itemId)}#anuncios`;
+}
+
+async function copyTextToClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand("copy");
+  ta.remove();
+}
+
+async function shareEvent(item) {
+  const url = buildEventShareUrl(item.id);
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: item.titulo,
+        text: item.resumen,
+        url
+      });
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        return;
+      }
+    }
+  }
+
+  try {
+    await copyTextToClipboard(url);
+    showToast("Enlace copiado para compartir");
+  } catch (err) {
+    showToast("No se pudo copiar el enlace");
+  }
+}
+
+function openAnuncioModal(item, { updateUrl = true } = {}) {
+  const gens = getGeneracionesList(item).filter((g) => g !== "Todas");
+  const genDisplay = gens.length ? `Solo ${gens.join(" / ")}` : "Todas las generaciones";
+  const hasCalendar = Boolean(item.calendario && item.calendario.inicio);
+  const calendarButtons = hasCalendar
+    ? `
+      <a class="btn btn--secondary" href="${buildGoogleCalendarUrl(item)}" target="_blank" rel="noopener noreferrer">Google Calendar</a>
+      <button type="button" class="btn btn--ghost" data-ics-id="${item.id}">Descargar .ics</button>
+    `
+    : "";
+
+  openModal({
+    eyebrow: `${item.iniciativa} · ${item.campus.join(" / ")}`,
+    title: item.titulo,
+    bodyHtml: `
+      <p><strong>Fecha:</strong> ${item.fecha}</p>
+      <p><strong>Generación:</strong> ${genDisplay}</p>
+      <p><strong>Ubicación:</strong> ${item.ubicacion}</p>
+      <p><strong>Kiu:</strong> ${item.kiuLabel}</p>
+      <p>${item.detalle}</p>
+    `,
+    footerHtml: `
+      <button type="button" class="btn btn--primary" id="modal-ok-btn">${item.ctaTexto}</button>
+      <button type="button" class="btn btn--secondary" data-share-id="${item.id}">Compartir enlace</button>
+      ${calendarButtons}
+    `
+  });
+
+  if (updateUrl) {
+    const nextUrl = `${window.location.pathname}?evento=${encodeURIComponent(item.id)}#anuncios`;
+    if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== nextUrl) {
+      history.pushState(null, "", nextUrl);
+    }
+  }
+}
+
 function openModal({ eyebrow, title, bodyHtml, footerHtml }) {
   document.getElementById("modal-eyebrow").textContent = eyebrow;
   document.getElementById("modal-title").textContent = title;
@@ -424,8 +753,32 @@ function openModal({ eyebrow, title, bodyHtml, footerHtml }) {
   document.getElementById("modal-backdrop").hidden = false;
 }
 
-function closeModal() {
+function closeModal({ updateUrl = true } = {}) {
   document.getElementById("modal-backdrop").hidden = true;
+  if (updateUrl && new URLSearchParams(window.location.search).has("evento")) {
+    history.replaceState(null, "", `${window.location.pathname}#${state.activeTab}`);
+  }
+}
+
+function applyRouteFromLocation() {
+  const params = new URLSearchParams(window.location.search);
+  const eventId = params.get("evento");
+  const hashTab = window.location.hash.replace(/^#/, "");
+
+  if (eventId) {
+    const match = state.anuncios.find((a) => a.id === eventId);
+    if (match) {
+      switchTab("anuncios", { updateUrl: false, scroll: false });
+      openAnuncioModal(match, { updateUrl: false });
+      return;
+    }
+  }
+
+  closeModal({ updateUrl: false });
+  switchTab(VALID_TABS.has(hashTab) ? hashTab : "inicio", {
+    updateUrl: false,
+    scroll: false
+  });
 }
 
 function openKiuModal() {
@@ -506,6 +859,19 @@ function bindGlobalEvents() {
       return;
     }
 
+    const genChip = e.target.closest("#generacion-filters .chip");
+    if (genChip) {
+      state.generacion = genChip.dataset.generacion;
+      document.querySelectorAll("#generacion-filters .chip").forEach((c) => c.classList.toggle("is-active", c === genChip));
+      renderAnuncios();
+      return;
+    }
+
+    if (e.target.closest("[data-clear-filters]")) {
+      clearAnunciosFilters();
+      return;
+    }
+
     const anioChip = e.target.closest("#informes-filters .chip");
     if (anioChip) {
       state.informesAnio = anioChip.dataset.anio;
@@ -538,23 +904,29 @@ function bindGlobalEvents() {
       return;
     }
 
+    const shareBtn = e.target.closest("[data-share-id]");
+    if (shareBtn) {
+      const item = state.anuncios.find((a) => a.id === shareBtn.dataset.shareId);
+      if (item) {
+        shareEvent(item);
+      }
+      return;
+    }
+
+    const icsBtn = e.target.closest("[data-ics-id]");
+    if (icsBtn) {
+      const item = state.anuncios.find((a) => a.id === icsBtn.dataset.icsId);
+      if (item) {
+        downloadIcsFile(item);
+      }
+      return;
+    }
+
     const detailBtn = e.target.closest("[data-detail-id]");
     if (detailBtn) {
       const item = state.anuncios.find((a) => a.id === detailBtn.dataset.detailId);
       if (!item) return;
-      openModal({
-        eyebrow: `${item.iniciativa} · ${item.campus.join(" / ")}`,
-        title: item.titulo,
-        bodyHtml: `
-          <p><strong>Fecha:</strong> ${item.fecha}</p>
-          <p><strong>Ubicación:</strong> ${item.ubicacion}</p>
-          <p><strong>Kiu:</strong> ${item.kiuLabel}</p>
-          <p>${item.detalle}</p>
-        `,
-        footerHtml: `
-          <button type="button" class="btn btn--primary" id="modal-ok-btn">${item.ctaTexto}</button>
-        `
-      });
+      openAnuncioModal(item);
       return;
     }
 

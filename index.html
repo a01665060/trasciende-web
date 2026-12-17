@@ -4,6 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ecosistema Trasciende — Región CDMX</title>
+  <meta
+    name="description"
+    content="Portal central del Ecosistema Trasciende en el Tecnológico de Monterrey (CCM, Santa Fe y CEM). Consulta eventos, convocatorias, informes y las 7 iniciativas."
+  />
+  <meta name="theme-color" content="#111216" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_MX" />
+  <meta property="og:site_name" content="Ecosistema Trasciende" />
+  <meta property="og:title" content="Ecosistema Trasciende — Región CDMX" />
+  <meta
+    property="og:description"
+    content="Eventos, convocatorias, informes y las 7 iniciativas del Ecosistema Trasciende en CCM, Santa Fe y CEM."
+  />
+  <meta property="og:url" content="https://trasciende-web-lac.vercel.app/" />
+  <meta property="og:image" content="https://trasciende-web-lac.vercel.app/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Ecosistema Trasciende — Región CDMX" />
+  <meta
+    name="twitter:description"
+    content="Eventos, convocatorias, informes y las 7 iniciativas del Ecosistema Trasciende en CCM, Santa Fe y CEM."
+  />
+  <meta name="twitter:image" content="https://trasciende-web-lac.vercel.app/og-image.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -212,7 +237,7 @@
         <div>
           <span class="eyebrow">Agenda y Comunicación</span>
           <h1 id="anuncios-title">Anuncios y Actividades</h1>
-          <p class="section-sub">Filtra por campus o iniciativa. Cada aviso indica claramente si suma puntos en Kiu.</p>
+          <p class="section-sub">Filtra por campus, iniciativa o generación. Cada aviso indica claramente si suma puntos en Kiu.</p>
         </div>
       </div>
 
@@ -221,7 +246,7 @@
           type="search"
           id="search-anuncios"
           class="search-input"
-          placeholder="Buscar convocatoria, taller o campus..."
+          placeholder="Buscar evento, sede, fecha, generación o campus..."
           aria-label="Buscar anuncios"
         />
 
@@ -247,6 +272,11 @@
             <button type="button" class="chip" data-iniciativa="ADN Trasciende">ADN Radio</button>
             <button type="button" class="chip" data-iniciativa="Guardados">Guardados</button>
           </div>
+        </div>
+
+        <div class="filter-group" id="generacion-filter-group">
+          <span class="filter-label">Generación</span>
+          <div id="generacion-filters" class="chip-rail"></div>
         </div>
       </div>
 
@@ -277,11 +307,7 @@
         </div>
       </div>
 
-      <div id="informes-filters" class="chip-rail">
-        <button type="button" class="chip is-active" data-anio="Todos">Todos</button>
-        <button type="button" class="chip" data-anio="2026">2026</button>
-        <button type="button" class="chip" data-anio="2025">2025</button>
-      </div>
+      <div id="informes-filters" class="chip-rail"></div>
 
       <div id="informes-list" class="cards-grid"></div>
     </section>

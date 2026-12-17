@@ -658,6 +658,34 @@ html[data-theme="dark"] .theme-icon--sun {
   font-size: 0.84rem;
   color: var(--text-muted);
   margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.clear-filters-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: var(--radius-pill);
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.clear-filters-btn:hover {
+  background: var(--surface-alt);
+  border-color: var(--accent);
+}
+
+.empty-state-actions {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 /* ==================== TARJETAS (SIN TEXTOS RECORTADOS) ==================== */
@@ -701,6 +729,11 @@ html[data-theme="dark"] .theme-icon--sun {
 .tag--neutral {
   background: var(--surface);
   color: var(--text-muted);
+}
+
+.tag--gen {
+  background: var(--success-bg);
+  color: var(--success-text);
 }
 
 .card__title {
