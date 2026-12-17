@@ -7,7 +7,13 @@
     "descripcion": "Es el corazón del ecosistema. Aquí se concentra la mayor cantidad de actividades sobre liderazgo, vivencia, aprendizaje y desarrollo integral para estudiantes destacados de todas las carreras.",
     "kiuIntegrado": true,
     "gridSpan": "span-8",
-    "tema": "dark"
+    "tema": "dark",
+    "enlaces": [
+      {
+        "label": "@trasciende_ccm",
+        "url": "https://www.instagram.com/trasciende_ccm/"
+      }
+    ]
   },
   {
     "id": "catalyst",
@@ -27,7 +33,13 @@
     "descripcion": "Grupo de estudiantes que diseñan y organizan eventos, foros y talleres para enriquecer al alumnado tanto en el ámbito profesional como en el personal.",
     "kiuIntegrado": false,
     "gridSpan": "span-4",
-    "tema": "light"
+    "tema": "light",
+    "enlaces": [
+      {
+        "label": "@trasciende_tec",
+        "url": "https://www.instagram.com/trasciende_tec/"
+      }
+    ]
   },
   {
     "id": "voces-trasciende",
@@ -47,7 +59,13 @@
     "descripcion": "Escuadras representativas de Trasciende que participan en los torneos internos del Tecnológico de Monterrey, fortaleciendo la integración entre campus y generaciones.",
     "kiuIntegrado": false,
     "gridSpan": "span-4",
-    "tema": "light"
+    "tema": "light",
+    "enlaces": [
+      {
+        "label": "@fc_trasciende",
+        "url": "https://www.instagram.com/fc_trasciende/"
+      }
+    ]
   },
   {
     "id": "kiu",
@@ -57,7 +75,13 @@
     "descripcion": "Aplicación oficial donde se anuncian únicamente las actividades del Programa Trasciende (no incluye Catalyst ni el resto de iniciativas). Cuenta con un sistema de puntos para reconocer a los estudiantes más activos.",
     "kiuIntegrado": true,
     "gridSpan": "span-5",
-    "tema": "accent"
+    "tema": "accent",
+    "enlaces": [
+      {
+        "label": "Abrir App Kiu",
+        "url": "https://plataforma-trasciende-oficial.pages.dev/"
+      }
+    ]
   },
   {
     "id": "adn-trasciende",

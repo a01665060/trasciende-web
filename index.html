@@ -219,6 +219,9 @@
         </div>
       </div>
 
+      <!-- Cuenta regresiva automática al próximo evento con fecha fija -->
+      <div id="next-event-countdown" class="countdown-card" hidden></div>
+
       <!-- Bloque editorial asimétrico claro / obsidiana -->
       <div class="editorial-split">
         <div class="editorial-card editorial-card--dark">
@@ -318,7 +321,13 @@
         </div>
       </div>
 
-      <div id="anuncios-count" class="results-meta"></div>
+      <div class="anuncios-toolbar">
+        <div id="anuncios-count" class="results-meta"></div>
+        <div class="view-toggle" role="group" aria-label="Vista de anuncios">
+          <button type="button" class="view-btn is-active" data-anuncios-view="cards" aria-pressed="true">Tarjetas</button>
+          <button type="button" class="view-btn" data-anuncios-view="timeline" aria-pressed="false">Línea de tiempo</button>
+        </div>
+      </div>
       <div id="anuncios-list" class="cards-grid"></div>
     </section>
 

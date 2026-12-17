@@ -570,6 +570,86 @@ html[data-theme="dark"] .theme-icon--sun {
   border-color: var(--accent);
 }
 
+/* ==================== CUENTA REGRESIVA PRÓXIMO EVENTO ==================== */
+.countdown-card {
+  margin-top: 16px;
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.countdown-card[hidden] {
+  display: none;
+}
+
+.countdown-card__main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+  min-width: 240px;
+}
+
+.countdown-card__counter {
+  min-width: 82px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.countdown-card__counter strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  line-height: 1.05;
+  color: var(--accent);
+}
+
+.countdown-card__counter span {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.countdown-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.countdown-card__eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--accent);
+}
+
+.countdown-card__title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.countdown-card__meta {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
 /* ==================== BLOQUE EDITORIAL ==================== */
 .editorial-split {
   display: grid;
@@ -734,6 +814,44 @@ html[data-theme="dark"] .theme-icon--sun {
   color: var(--inv-text);
 }
 
+.anuncios-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.anuncios-toolbar .results-meta {
+  margin-bottom: 0;
+}
+
+.view-toggle {
+  display: inline-flex;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 3px;
+  gap: 2px;
+}
+
+.view-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: var(--radius-pill);
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.view-btn.is-active {
+  background: var(--inv-bg);
+  color: var(--inv-text);
+}
+
 .results-meta {
   font-size: 0.84rem;
   color: var(--text-muted);
@@ -816,6 +934,73 @@ html[data-theme="dark"] .theme-icon--sun {
   color: var(--success-text);
 }
 
+.tag--doc {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+}
+
+/* ==================== LÍNEA DE TIEMPO DEL SEMESTRE ==================== */
+.timeline-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-left: 22px;
+}
+
+.timeline-list::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 7px;
+  width: 2px;
+  background: var(--border);
+}
+
+.timeline-item {
+  position: relative;
+}
+
+.timeline-item__marker {
+  position: absolute;
+  top: 22px;
+  left: -20px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 2px var(--accent-border);
+}
+
+.timeline-item__body {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.timeline-item__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.timeline-item__month {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
 .card__title {
   font-size: 1.08rem;
   font-weight: 700;
@@ -851,6 +1036,10 @@ html[data-theme="dark"] .theme-icon--sun {
 }
 
 .btn-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   border-radius: var(--radius-pill);
   padding: 8px 14px;
   font-size: 0.82rem;
@@ -944,6 +1133,29 @@ html[data-theme="dark"] .theme-icon--sun {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.eco-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.eco-card__foot .card__links {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.eco-card--dark .card-link {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.eco-card--dark .card-link:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: #9bb0ff;
 }
 
 /* ==================== REPRODUCTOR ADN TRASCIENDE ==================== */
@@ -1253,6 +1465,21 @@ html[data-theme="dark"] .theme-icon--sun {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.modal-flyer {
+  display: block;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.modal-flyer img {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
 }
 
 .modal-footer {

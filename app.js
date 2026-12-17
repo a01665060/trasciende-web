@@ -7,6 +7,7 @@ let lastModalTrigger = null;
 
 const state = {
   activeTab: "inicio",
+  anunciosView: "cards",
   campus: "Todos",
   iniciativa: "Todas",
   generacion: "Todas",
@@ -164,6 +165,7 @@ async function init() {
     state.faq = faq;
 
     renderUrgentBanner();
+    renderNextEventCountdown();
     updateBadges();
     renderGeneracionFilters();
     renderInformesFilters();
@@ -219,6 +221,87 @@ function switchTab(tabName, { updateUrl = true, scroll = true } = {}) {
   }
 }
 
+function getEventMaterials(item) {
+  const materials = [];
+  const seen = new Set();
+  const pushMaterial = (label, url, tipo) => {
+    const cleanUrl = String(url || "").trim();
+    if (!cleanUrl || seen.has(cleanUrl)) return;
+    seen.add(cleanUrl);
+    materials.push({
+      label: label || (tipo === "imagen" ? "Ver flyer" : "Ver PDF"),
+      url: cleanUrl,
+      tipo: tipo || "pdf"
+    });
+  };
+
+  if (item.pdfUrl) {
+    pushMaterial(item.pdfLabel || "Ver PDF", item.pdfUrl, "pdf");
+  }
+  if (item.flyerUrl) {
+    pushMaterial(item.flyerLabel || "Ver flyer", item.flyerUrl, "imagen");
+  }
+  if (Array.isArray(item.materiales)) {
+    item.materiales.forEach((m) => {
+      if (m && m.url) {
+        pushMaterial(m.label, m.url, m.tipo);
+      }
+    });
+  }
+  return materials;
+}
+
+function parseCalendarStartDate(dateStr) {
+  const match = String(dateStr || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!match) return null;
+  const [, y, m, d] = match;
+  return new Date(Number(y), Number(m) - 1, Number(d));
+}
+
+function renderNextEventCountdown() {
+  const host = document.getElementById("next-event-countdown");
+  if (!host) return;
+
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  const upcoming = state.anuncios
+    .map((item) => ({
+      item,
+      date: item.calendario && item.calendario.inicio ? parseCalendarStartDate(item.calendario.inicio) : null
+    }))
+    .filter((entry) => entry.date && entry.date >= today)
+    .sort((a, b) => a.date - b.date);
+
+  if (!upcoming.length) {
+    host.hidden = true;
+    host.innerHTML = "";
+    return;
+  }
+
+  const next = upcoming[0];
+  const daysLeft = Math.round((next.date - today) / 86400000);
+  const countMain = daysLeft === 0 ? "Hoy" : String(daysLeft);
+  const countUnit = daysLeft === 0 ? "¡Es hoy!" : daysLeft === 1 ? "día" : "días";
+  const safeId = escapeHtml(next.item.id);
+
+  host.innerHTML = `
+    <div class="countdown-card__main">
+      <div class="countdown-card__counter" aria-label="${escapeHtml(countMain)} ${escapeHtml(countUnit)} restantes">
+        <strong>${escapeHtml(countMain)}</strong>
+        <span>${escapeHtml(countUnit)}</span>
+      </div>
+      <div class="countdown-card__info">
+        <span class="countdown-card__eyebrow">Próximo evento confirmado</span>
+        <strong class="countdown-card__title">${escapeHtml(next.item.titulo)}</strong>
+        <span class="countdown-card__meta">${escapeHtml(next.item.fecha)} · ${escapeHtml(next.item.ubicacion)}</span>
+      </div>
+    </div>
+    <button type="button" class="btn btn--primary" data-detail-id="${safeId}">Ver detalles</button>
+  `;
+  host.hidden = false;
+}
+
 function createAnuncioCard(item) {
   const isSaved = state.savedIds.includes(item.id);
   const campusText = item.campus.join(" · ");
@@ -226,6 +309,13 @@ function createAnuncioCard(item) {
   const specificGens = getGeneracionesList(item).filter((g) => g !== "Todas");
   const genTag = specificGens.length
     ? `<span class="tag tag--gen">Solo ${escapeHtml(specificGens.join(" / "))}</span>`
+    : "";
+  const materials = getEventMaterials(item);
+  const docBadge = materials.length
+    ? `<span class="tag tag--doc">${item.pdfUrl ? "PDF disponible" : "Flyer disponible"}</span>`
+    : "";
+  const pdfBtn = item.pdfUrl
+    ? `<a class="btn-sm" href="${escapeHtml(item.pdfUrl)}" target="_blank" rel="noopener noreferrer">PDF</a>`
     : "";
   const safeId = escapeHtml(item.id);
 
@@ -240,16 +330,72 @@ function createAnuncioCard(item) {
       <div class="card__meta">
         <span class="tag tag--neutral">${escapeHtml(campusText)}</span>
         ${genTag}
+        ${docBadge}
       </div>
       <div class="card__footer">
         <span class="card__date">${escapeHtml(item.fecha)}</span>
         <div class="card__actions">
+          ${pdfBtn}
           <button type="button" class="btn-sm ${isSaved ? "is-saved" : ""}" data-save-id="${safeId}">
             ${isSaved ? "Guardado" : "Guardar"}
           </button>
           <button type="button" class="btn-sm btn-sm--dark" data-detail-id="${safeId}">
             Ver más
           </button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function createTimelineItem(item) {
+  const isSaved = state.savedIds.includes(item.id);
+  const campusText = item.campus.join(" · ");
+  const kiuClass = item.kiuPoints ? "tag--kiu" : "tag--neutral";
+  const specificGens = getGeneracionesList(item).filter((g) => g !== "Todas");
+  const genTag = specificGens.length
+    ? `<span class="tag tag--gen">Solo ${escapeHtml(specificGens.join(" / "))}</span>`
+    : "";
+  const materials = getEventMaterials(item);
+  const docBadge = materials.length
+    ? `<span class="tag tag--doc">${item.pdfUrl ? "PDF disponible" : "Flyer disponible"}</span>`
+    : "";
+  const pdfBtn = item.pdfUrl
+    ? `<a class="btn-sm" href="${escapeHtml(item.pdfUrl)}" target="_blank" rel="noopener noreferrer">PDF</a>`
+    : "";
+  const safeId = escapeHtml(item.id);
+  const monthLabel = item.mesEtiqueta || item.fecha;
+
+  return `
+    <article class="timeline-item">
+      <span class="timeline-item__marker" aria-hidden="true"></span>
+      <div class="timeline-item__body">
+        <div class="timeline-item__head">
+          <span class="timeline-item__month">${escapeHtml(monthLabel)}</span>
+          <div class="card__meta">
+            <span class="tag">${escapeHtml(item.iniciativa)}</span>
+            ${genTag}
+            ${docBadge}
+          </div>
+        </div>
+        <h3 class="card__title">${escapeHtml(item.titulo)}</h3>
+        <p class="card__desc">${escapeHtml(item.resumen)}</p>
+        <div class="card__meta">
+          <span class="tag ${kiuClass}">${escapeHtml(item.kiuLabel)}</span>
+          <span class="tag tag--neutral">${escapeHtml(campusText)}</span>
+          <span class="tag tag--neutral">${escapeHtml(item.ubicacion)}</span>
+        </div>
+        <div class="card__footer">
+          <span class="card__date">${escapeHtml(item.fecha)}</span>
+          <div class="card__actions">
+            ${pdfBtn}
+            <button type="button" class="btn-sm ${isSaved ? "is-saved" : ""}" data-save-id="${safeId}">
+              ${isSaved ? "Guardado" : "Guardar"}
+            </button>
+            <button type="button" class="btn-sm btn-sm--dark" data-detail-id="${safeId}">
+              Ver más
+            </button>
+          </div>
         </div>
       </div>
     </article>
@@ -408,8 +554,13 @@ function renderAnuncios() {
     }
   `;
 
+  container.className =
+    filtered.length && state.anunciosView === "timeline" ? "timeline-list" : "cards-grid";
+
+  const renderFn = state.anunciosView === "timeline" ? createTimelineItem : createAnuncioCard;
+
   container.innerHTML = filtered.length
-    ? filtered.map(createAnuncioCard).join("")
+    ? filtered.map(renderFn).join("")
     : `
       <div class="card">
         <p class="card__desc">No hay anuncios que coincidan con esos filtros.</p>
@@ -443,16 +594,22 @@ function renderEcosistema() {
           ? "eco-card--player"
           : "";
 
+      const linksHtml = renderCardLinks(item.enlaces);
+
       const extraBlock =
         item.id === "adn-trasciende"
-          ? `<div id="adn-player" class="adn-player"></div>`
+          ? `<div id="adn-player" class="adn-player"></div>${linksHtml ? `<div class="eco-card__foot">${linksHtml}</div>` : ""}`
           : item.id === "kiu"
           ? `<div class="eco-card__foot">
                <span>Solo Programa Trasciende</span>
-               <button type="button" class="btn-sm btn-sm--dark" data-open-kiu="true">Cómo funciona Kiu</button>
+               <div class="eco-card__actions">
+                 ${linksHtml}
+                 <button type="button" class="btn-sm btn-sm--dark" data-open-kiu="true">Cómo funciona Kiu</button>
+               </div>
              </div>`
           : `<div class="eco-card__foot">
                <span>Acceso: ${escapeHtml(item.acceso)}</span>
+               ${linksHtml}
              </div>`;
 
       const safeId = escapeHtml(item.id);
@@ -825,6 +982,28 @@ function openAnuncioModal(item, { updateUrl = true } = {}) {
   const genDisplay = gens.length ? `Solo ${gens.join(" / ")}` : "Todas las generaciones";
   const hasCalendar = Boolean(item.calendario && item.calendario.inicio);
   const safeId = escapeHtml(item.id);
+  const materials = getEventMaterials(item);
+  const flyerItem = materials.find((m) => m.tipo === "imagen");
+  const flyerPreview = flyerItem
+    ? `
+      <a class="modal-flyer" href="${escapeHtml(flyerItem.url)}" target="_blank" rel="noopener noreferrer">
+        <img src="${escapeHtml(flyerItem.url)}" alt="Flyer de ${escapeHtml(item.titulo)}" loading="lazy" />
+      </a>
+    `
+    : "";
+
+  const primaryCta =
+    item.ctaUrl === "#kiu" && KIU_CONFIG.webAppUrl
+      ? `<a class="btn btn--primary" href="${escapeHtml(KIU_CONFIG.webAppUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.ctaTexto)}</a>`
+      : `<button type="button" class="btn btn--primary" id="modal-ok-btn">${escapeHtml(item.ctaTexto)}</button>`;
+
+  const materialButtons = materials
+    .map(
+      (mat) =>
+        `<a class="btn btn--secondary" href="${escapeHtml(mat.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(mat.label)}</a>`
+    )
+    .join("");
+
   const calendarButtons = hasCalendar
     ? `
       <a class="btn btn--secondary" href="${escapeHtml(buildGoogleCalendarUrl(item))}" target="_blank" rel="noopener noreferrer">Google Calendar</a>
@@ -836,6 +1015,7 @@ function openAnuncioModal(item, { updateUrl = true } = {}) {
     eyebrow: `${item.iniciativa} · ${item.campus.join(" / ")}`,
     title: item.titulo,
     bodyHtml: `
+      ${flyerPreview}
       <p><strong>Fecha:</strong> ${escapeHtml(item.fecha)}</p>
       <p><strong>Generación:</strong> ${escapeHtml(genDisplay)}</p>
       <p><strong>Ubicación:</strong> ${escapeHtml(item.ubicacion)}</p>
@@ -843,7 +1023,8 @@ function openAnuncioModal(item, { updateUrl = true } = {}) {
       <p>${escapeHtml(item.detalle)}</p>
     `,
     footerHtml: `
-      <button type="button" class="btn btn--primary" id="modal-ok-btn">${escapeHtml(item.ctaTexto)}</button>
+      ${primaryCta}
+      ${materialButtons}
       <button type="button" class="btn btn--secondary" data-share-id="${safeId}">Compartir enlace</button>
       ${calendarButtons}
     `
@@ -1010,6 +1191,18 @@ function bindGlobalEvents() {
 
     if (e.target.closest("[data-clear-filters]")) {
       clearAnunciosFilters();
+      return;
+    }
+
+    const viewBtn = e.target.closest("[data-anuncios-view]");
+    if (viewBtn) {
+      state.anunciosView = viewBtn.dataset.anunciosView === "timeline" ? "timeline" : "cards";
+      document.querySelectorAll("[data-anuncios-view]").forEach((btn) => {
+        const active = btn === viewBtn;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+      renderAnuncios();
       return;
     }
 
