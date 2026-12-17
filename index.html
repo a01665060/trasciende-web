@@ -7,15 +7,25 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("trasciende_theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <!-- Aviso superior cerrable -->
-  <div id="urgent-banner" class="urgent-banner" role="region" aria-label="Aviso destacado">
+  <div id="urgent-banner" class="urgent-banner" role="region" aria-label="Aviso destacado" hidden>
     <div class="urgent-banner__inner">
       <span class="urgent-dot" aria-hidden="true"></span>
-      <p id="urgent-banner-text">Convocatoria abierta para Programa Trasciende · Revisa los avisos de la semana.</p>
-      <button type="button" class="urgent-banner__link" data-go-tab="anuncios">Ver avisos</button>
+      <p id="urgent-banner-text"></p>
+      <button type="button" id="urgent-banner-action" class="urgent-banner__link">Ver aviso</button>
       <button type="button" id="close-banner" class="urgent-banner__close" aria-label="Cerrar aviso">&times;</button>
     </div>
   </div>
@@ -41,10 +51,29 @@
         <button type="button" class="nav-tab" data-tab="faq">FAQ</button>
       </nav>
 
-      <button type="button" id="open-kiu-btn" class="kiu-pill">
-        <span class="kiu-pill__dot" aria-hidden="true"></span>
-        App Kiu
-      </button>
+      <div class="header-actions">
+        <button
+          type="button"
+          id="theme-toggle"
+          class="theme-toggle"
+          aria-label="Cambiar a modo oscuro"
+          aria-pressed="false"
+          title="Cambiar entre modo claro y oscuro"
+        >
+          <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <span class="theme-toggle__label">Oscuro</span>
+        </button>
+        <button type="button" id="open-kiu-btn" class="kiu-pill">
+          <span class="kiu-pill__dot" aria-hidden="true"></span>
+          App Kiu
+        </button>
+      </div>
     </div>
 
     <!-- Barra de pestañas móvil (< 900px) fija y deslizable -->
@@ -80,19 +109,50 @@
         </div>
 
         <!-- Ilustración orbital visible solo en escritorio (>= 900px) -->
-        <div class="hero__orbital" aria-hidden="true">
-          <div class="orbit orbit--outer"></div>
-          <div class="orbit orbit--inner"></div>
+        <div class="hero__orbital" aria-label="Diagrama orbital del Ecosistema Trasciende">
+          <div class="orbit-ring orbit-ring--1" aria-hidden="true"></div>
+          <div class="orbit-ring orbit-ring--2" aria-hidden="true"></div>
+          <div class="orbit-ring orbit-ring--3" aria-hidden="true"></div>
+
+          <!-- Nivel 1 (órbita interna) -->
+          <div class="orbit-track orbit-track--1" style="--start: 0deg;">
+            <div class="orbit-arm">
+              <button type="button" class="orbit-node" data-go-tab="ecosistema">App Kiu</button>
+            </div>
+          </div>
+          <div class="orbit-track orbit-track--1" style="--start: 180deg;">
+            <div class="orbit-arm">
+              <button type="button" class="orbit-node" data-go-tab="ecosistema">Catalyst</button>
+            </div>
+          </div>
+
+          <!-- Nivel 2 (órbita media) -->
+          <div class="orbit-track orbit-track--2" style="--start: 60deg;">
+            <div class="orbit-arm">
+              <button type="button" class="orbit-node" data-go-tab="ecosistema">Voces Trasciende</button>
+            </div>
+          </div>
+          <div class="orbit-track orbit-track--2" style="--start: 240deg;">
+            <div class="orbit-arm">
+              <button type="button" class="orbit-node" data-go-tab="ecosistema">Futbol</button>
+            </div>
+          </div>
+
+          <!-- Nivel 3 (órbita externa) -->
+          <div class="orbit-track orbit-track--3" style="--start: 120deg;">
+            <div class="orbit-arm">
+              <button type="button" class="orbit-node" data-go-tab="ecosistema">Grupo Estudiantil</button>
+            </div>
+          </div>
+          <div class="orbit-track orbit-track--3" style="--start: 300deg;">
+            <div class="orbit-arm">
+              <button type="button" class="orbit-node" data-go-tab="ecosistema">ADN Trasciende</button>
+            </div>
+          </div>
+
           <button type="button" class="orbit-center" data-go-tab="ecosistema">
             <strong>Programa<br />Trasciende</strong>
-            <span>Punto eje</span>
           </button>
-          <button type="button" class="orbit-node node-1" data-go-tab="ecosistema">Catalyst</button>
-          <button type="button" class="orbit-node node-2" data-go-tab="ecosistema">Grupo Estudiantil</button>
-          <button type="button" class="orbit-node node-3" data-go-tab="ecosistema">Voces Trasciende</button>
-          <button type="button" class="orbit-node node-4" data-go-tab="ecosistema">Futbol</button>
-          <button type="button" class="orbit-node node-5" data-go-tab="ecosistema">App Kiu</button>
-          <button type="button" class="orbit-node node-6" data-go-tab="ecosistema">ADN Trasciende</button>
         </div>
       </div>
 
