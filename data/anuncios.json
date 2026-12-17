@@ -1,5 +1,131 @@
 [
   {
+    "id": "evento-elecciones-mesa",
+    "titulo": "Elecciones para la Próxima Mesa Directiva",
+    "iniciativa": "Grupo Estudiantil Trasciende",
+    "campus": [
+      "CCM",
+      "Santa Fe",
+      "CEM"
+    ],
+    "fecha": "Enero 2027",
+    "categoria": "Elecciones",
+    "destacado": true,
+    "urgente": true,
+    "kiuPoints": false,
+    "kiuLabel": "Grupo Estudiantil (No suma en Kiu)",
+    "resumen": "Participa en el proceso electoral para elegir a la próxima Mesa Directiva del Grupo Estudiantil Trasciende.",
+    "detalle": "Las elecciones para conformar la próxima Mesa Directiva del Grupo Estudiantil Trasciende se llevarán a cabo en enero. Mantente atento a las bases, fechas de registro y jornada de votación.",
+    "ubicacion": "Región CDMX (CCM, Santa Fe y CEM)",
+    "ctaTexto": "Entendido",
+    "ctaUrl": "#"
+  },
+  {
+    "id": "evento-trasciende-hub",
+    "titulo": "Trasciende Hub (Generación 2025)",
+    "iniciativa": "Programa Trasciende",
+    "campus": [
+      "CCM",
+      "Santa Fe",
+      "CEM"
+    ],
+    "fecha": "27 de febrero de 2027",
+    "categoria": "Encuentro Regional",
+    "destacado": true,
+    "urgente": true,
+    "kiuPoints": true,
+    "kiuLabel": "Programa Trasciende · Consultar en Kiu",
+    "resumen": "Encuentro regional para alumnos de la generación 2025 de los tres campus: 70% integración social y 30% experiencia académica.",
+    "detalle": "Evento para estudiantes de la generación 2025 donde se reunirán integrantes de CCM, Santa Fe y CEM en Campus Ciudad de México. El formato combina 70% integración social y 30% experiencias académicas.",
+    "ubicacion": "Campus Ciudad de México (CCM)",
+    "ctaTexto": "Consultar en App Kiu",
+    "ctaUrl": "#kiu"
+  },
+  {
+    "id": "evento-a-su-manera",
+    "titulo": "A Su Manera: Encuentro de Liderazgo, Historias y Posibilidades",
+    "iniciativa": "Programa Trasciende",
+    "campus": [
+      "CCM",
+      "Santa Fe",
+      "CEM"
+    ],
+    "fecha": "Marzo 2027",
+    "categoria": "Encuentro",
+    "destacado": true,
+    "urgente": false,
+    "kiuPoints": true,
+    "kiuLabel": "Programa Trasciende · Consultar en Kiu",
+    "resumen": "Encuentro de liderazgo, historias y posibilidades liderado por mujeres dentro del Programa Trasciende.",
+    "detalle": "A Su Manera es un encuentro liderado por mujeres enfocado en liderazgo, historias inspiradoras y nuevas posibilidades para la comunidad del Programa Trasciende. Próximamente se compartirán sede y horarios.",
+    "ubicacion": "Por confirmar · Región CDMX",
+    "ctaTexto": "Consultar en App Kiu",
+    "ctaUrl": "#kiu"
+  },
+  {
+    "id": "evento-trasciende-camp",
+    "titulo": "Trasciende Camp",
+    "iniciativa": "Programa Trasciende",
+    "campus": [
+      "CCM",
+      "Santa Fe",
+      "CEM"
+    ],
+    "fecha": "Mayo 2027 (2 días, 1 noche)",
+    "categoria": "Campamento",
+    "destacado": false,
+    "urgente": false,
+    "kiuPoints": true,
+    "kiuLabel": "Programa Trasciende · Precio aprox. $3,000 MXN",
+    "resumen": "Campamento de fin de semana (2 días, 1 noche) en Cuernavaca, Morelos para integrantes del Programa Trasciende.",
+    "detalle": "Campamento de un fin de semana (2 días y 1 noche) en Cuernavaca, Morelos para los integrantes del Programa Trasciende. Tendrá un precio aproximado de $3,000 MXN.",
+    "ubicacion": "Cuernavaca, Morelos",
+    "ctaTexto": "Consultar en App Kiu",
+    "ctaUrl": "#kiu"
+  },
+  {
+    "id": "evento-intercambio-praga",
+    "titulo": "Intercambio de Verano a Praga (Solo Generación 2026)",
+    "iniciativa": "Programa Trasciende",
+    "campus": [
+      "CCM",
+      "Santa Fe",
+      "CEM"
+    ],
+    "fecha": "Verano 2027",
+    "categoria": "Internacional",
+    "destacado": false,
+    "urgente": false,
+    "kiuPoints": true,
+    "kiuLabel": "Solo Generación 2026 · $2,200 USD",
+    "resumen": "Intercambio a Praga exclusivo para la generación 2026 ($2,200 USD) con acreditación de dos optativas y visitas culturales.",
+    "detalle": "Intercambio de verano a Praga exclusivo para estudiantes de la generación 2026 con un precio de $2,200 USD. Podrás acreditar dos optativas (Humanidades y Bellas Artes, y Ética y Ciudadanía), además de disfrutar visitas culturales y mucho más.",
+    "ubicacion": "Praga, República Checa",
+    "ctaTexto": "Consultar en App Kiu",
+    "ctaUrl": "#kiu"
+  },
+  {
+    "id": "evento-hoodies-trasciende",
+    "titulo": "Hoodies Trasciende",
+    "iniciativa": "Programa Trasciende",
+    "campus": [
+      "CCM",
+      "Santa Fe",
+      "CEM"
+    ],
+    "fecha": "Próximamente",
+    "categoria": "Comunidad",
+    "destacado": false,
+    "urgente": false,
+    "kiuPoints": false,
+    "kiuLabel": "Para todos · Precio estimado $500 MXN",
+    "resumen": "Se harán hoodies oficiales de Trasciende para todos con un precio estimado de $500 MXN.",
+    "detalle": "Próximamente se abrirá el pedido de hoodies oficiales de Trasciende para todos los integrantes de la comunidad, con un precio estimado de $500 MXN.",
+    "ubicacion": "Región CDMX (CCM, Santa Fe y CEM)",
+    "ctaTexto": "Entendido",
+    "ctaUrl": "#"
+  },
+  {
     "id": "anuncio-01",
     "titulo": "Convocatoria Abierta: Generación Otoño Programa Trasciende",
     "iniciativa": "Programa Trasciende",
@@ -11,7 +137,7 @@
     "fecha": "Cierre: 28 de enero",
     "categoria": "Convocatoria",
     "destacado": true,
-    "urgente": true,
+    "urgente": false,
     "kiuPoints": true,
     "kiuLabel": "Suma 50 pts en Kiu",
     "resumen": "Si recibiste invitación oficial, completa tu postulación para formar parte del eje central del ecosistema.",
