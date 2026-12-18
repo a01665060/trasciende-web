@@ -282,44 +282,64 @@
         </div>
       </div>
 
-      <div class="filters-bar">
-        <input
-          type="search"
-          id="search-anuncios"
-          class="search-input"
-          placeholder="Buscar evento, sede, fecha, generación o campus..."
-          aria-label="Buscar anuncios"
-        />
-
-        <div class="filter-group">
-          <span class="filter-label">Campus</span>
-          <div id="campus-filters" class="chip-rail">
-            <button type="button" class="chip is-active" data-campus="Todos">Todos</button>
-            <button type="button" class="chip" data-campus="CCM">CCM</button>
-            <button type="button" class="chip" data-campus="Santa Fe">Santa Fe</button>
-            <button type="button" class="chip" data-campus="CEM">CEM</button>
-          </div>
+      <div class="filters-bar" id="filters-bar">
+        <div class="search-row">
+          <input
+            type="search"
+            id="search-anuncios"
+            class="search-input"
+            placeholder="Buscar evento, sede, fecha, generación o campus..."
+            aria-label="Buscar anuncios"
+          />
+          <button
+            type="button"
+            id="toggle-filters-btn"
+            class="filters-toggle-btn"
+            aria-expanded="false"
+            aria-controls="filters-panel"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="7" y1="12" x2="17" y2="12"></line>
+              <line x1="10" y1="18" x2="14" y2="18"></line>
+            </svg>
+            <span id="toggle-filters-label">Filtros</span>
+          </button>
         </div>
 
-        <div class="filter-group">
-          <span class="filter-label">Iniciativa</span>
-          <div id="iniciativa-filters" class="chip-rail">
-            <button type="button" class="chip is-active" data-iniciativa="Todas">Todas</button>
-            <button type="button" class="chip" data-iniciativa="Programa Trasciende">Programa Trasciende</button>
-            <button type="button" class="chip" data-iniciativa="Catalyst">Catalyst</button>
-            <button type="button" class="chip" data-iniciativa="Grupo Estudiantil Trasciende">Grupo Estudiantil</button>
-            <button type="button" class="chip" data-iniciativa="Voces Trasciende">Voces</button>
-            <button type="button" class="chip" data-iniciativa="Equipos de Futbol">Futbol</button>
-            <button type="button" class="chip" data-iniciativa="ADN Trasciende">ADN Radio</button>
-            <button type="button" class="chip" data-iniciativa="Guardados" id="saved-filter-chip">Guardados</button>
+        <div id="filters-panel" class="filters-panel">
+          <div class="filter-group">
+            <span class="filter-label">Campus</span>
+            <div id="campus-filters" class="chip-rail">
+              <button type="button" class="chip is-active" data-campus="Todos">Todos</button>
+              <button type="button" class="chip" data-campus="CCM">CCM</button>
+              <button type="button" class="chip" data-campus="Santa Fe">Santa Fe</button>
+              <button type="button" class="chip" data-campus="CEM">CEM</button>
+            </div>
           </div>
-        </div>
 
-        <div class="filter-group" id="generacion-filter-group">
-          <span class="filter-label">Generación</span>
-          <div id="generacion-filters" class="chip-rail"></div>
+          <div class="filter-group">
+            <span class="filter-label">Iniciativa</span>
+            <div id="iniciativa-filters" class="chip-rail">
+              <button type="button" class="chip is-active" data-iniciativa="Todas">Todas</button>
+              <button type="button" class="chip" data-iniciativa="Programa Trasciende">Programa Trasciende</button>
+              <button type="button" class="chip" data-iniciativa="Catalyst">Catalyst</button>
+              <button type="button" class="chip" data-iniciativa="Grupo Estudiantil Trasciende">Grupo Estudiantil</button>
+              <button type="button" class="chip" data-iniciativa="Voces Trasciende">Voces</button>
+              <button type="button" class="chip" data-iniciativa="Equipos de Futbol">Futbol</button>
+              <button type="button" class="chip" data-iniciativa="ADN Trasciende">ADN Radio</button>
+              <button type="button" class="chip" data-iniciativa="Guardados" id="saved-filter-chip">Guardados</button>
+            </div>
+          </div>
+
+          <div class="filter-group" id="generacion-filter-group">
+            <span class="filter-label">Generación</span>
+            <div id="generacion-filters" class="chip-rail"></div>
+          </div>
         </div>
       </div>
+
+      <div id="active-filters-bar" class="active-filters" hidden></div>
 
       <div class="anuncios-toolbar">
         <div id="anuncios-count" class="results-meta"></div>
@@ -420,6 +440,12 @@
       <div id="modal-footer" class="modal-footer"></div>
     </div>
   </div>
+
+  <button type="button" id="back-to-top" class="back-to-top" aria-label="Volver arriba" hidden>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
 
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>

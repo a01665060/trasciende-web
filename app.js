@@ -4,6 +4,8 @@ const VALID_TABS = new Set(["inicio", "anuncios", "ecosistema", "informes", "equ
 
 let highlightTimer = null;
 let lastModalTrigger = null;
+let modalCloseTimer = null;
+let backToTopHideTimer = null;
 
 const state = {
   activeTab: "inicio",
@@ -165,6 +167,7 @@ async function init() {
     state.faq = faq;
 
     syncSavedIds();
+    initAnunciosView();
     renderUrgentBanner();
     renderNextEventCountdown();
     updateBadges();
@@ -178,6 +181,9 @@ async function init() {
     renderEquipo();
     renderFaq();
     bindGlobalEvents();
+    initScrollHints();
+    initModalSwipe();
+    initBackToTop();
     applyRouteFromLocation();
     window.addEventListener("popstate", applyRouteFromLocation);
     window.addEventListener("hashchange", applyRouteFromLocation);
@@ -239,6 +245,7 @@ function switchTab(tabName, { updateUrl = true, scroll = true } = {}) {
   if (scroll) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+  updateScrollHints();
 }
 
 function getEventMaterials(item) {
@@ -322,6 +329,47 @@ function renderNextEventCountdown() {
   host.hidden = false;
 }
 
+function getBookmarkIcon(isSaved) {
+  return `<svg viewBox="0 0 24 24" width="14" height="14" fill="${isSaved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>`;
+}
+
+function initAnunciosView() {
+  let savedView = "cards";
+  try {
+    const stored = localStorage.getItem("trasciende_anuncios_view");
+    if (stored === "timeline" || stored === "cards") {
+      savedView = stored;
+    }
+  } catch (e) {}
+
+  state.anunciosView = savedView;
+  document.querySelectorAll("[data-anuncios-view]").forEach((btn) => {
+    const active = btn.dataset.anunciosView === savedView;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
+}
+
+function updateScrollHints() {
+  document.querySelectorAll(".mobile-tabs, .chip-rail").forEach((el) => {
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (maxScroll <= 4) {
+      el.classList.remove("can-scroll-left", "can-scroll-right");
+      return;
+    }
+    el.classList.toggle("can-scroll-left", el.scrollLeft > 4);
+    el.classList.toggle("can-scroll-right", el.scrollLeft < maxScroll - 4);
+  });
+}
+
+function initScrollHints() {
+  document.querySelectorAll(".mobile-tabs, .chip-rail").forEach((el) => {
+    el.addEventListener("scroll", updateScrollHints, { passive: true });
+  });
+  window.addEventListener("resize", updateScrollHints, { passive: true });
+  requestAnimationFrame(updateScrollHints);
+}
+
 function createAnuncioCard(item) {
   const isSaved = state.savedIds.includes(item.id);
   const campusText = item.campus.join(" · ");
@@ -357,7 +405,8 @@ function createAnuncioCard(item) {
         <div class="card__actions">
           ${pdfBtn}
           <button type="button" class="btn-sm ${isSaved ? "is-saved" : ""}" data-save-id="${safeId}">
-            ${isSaved ? "Guardado" : "Guardar"}
+            ${getBookmarkIcon(isSaved)}
+            <span>${isSaved ? "Guardado" : "Guardar"}</span>
           </button>
           <button type="button" class="btn-sm btn-sm--dark" data-detail-id="${safeId}">
             Ver más
@@ -410,7 +459,8 @@ function createTimelineItem(item) {
           <div class="card__actions">
             ${pdfBtn}
             <button type="button" class="btn-sm ${isSaved ? "is-saved" : ""}" data-save-id="${safeId}">
-              ${isSaved ? "Guardado" : "Guardar"}
+              ${getBookmarkIcon(isSaved)}
+              <span>${isSaved ? "Guardado" : "Guardar"}</span>
             </button>
             <button type="button" class="btn-sm btn-sm--dark" data-detail-id="${safeId}">
               Ver más
@@ -457,6 +507,7 @@ function renderGeneracionFilters() {
     `
     )
     .join("");
+  updateScrollHints();
 }
 
 function renderInformesFilters() {
@@ -489,6 +540,86 @@ function renderInformesFilters() {
     `
     )
     .join("");
+  updateScrollHints();
+}
+
+function updateMobileFiltersButton() {
+  const btn = document.getElementById("toggle-filters-btn");
+  const label = document.getElementById("toggle-filters-label");
+  if (!btn || !label) return;
+
+  let activeCount = 0;
+  if (state.campus !== "Todos") activeCount += 1;
+  if (state.iniciativa !== "Todas") activeCount += 1;
+  if (state.generacion !== "Todas") activeCount += 1;
+
+  btn.classList.toggle("has-active", activeCount > 0);
+  label.textContent = activeCount > 0 ? `Filtros (${activeCount})` : "Filtros";
+}
+
+function renderActiveFilters() {
+  const bar = document.getElementById("active-filters-bar");
+  if (!bar) return;
+
+  const pills = [];
+  if (state.campus !== "Todos") {
+    pills.push({ kind: "campus", label: `Campus: ${state.campus}` });
+  }
+  if (state.iniciativa !== "Todas") {
+    pills.push({ kind: "iniciativa", label: `Iniciativa: ${state.iniciativa}` });
+  }
+  if (state.generacion !== "Todas") {
+    pills.push({ kind: "generacion", label: `Generación: ${state.generacion}` });
+  }
+  if (state.search.trim() !== "") {
+    pills.push({ kind: "search", label: `Búsqueda: "${state.search.trim()}"` });
+  }
+
+  if (!pills.length) {
+    bar.hidden = true;
+    bar.innerHTML = "";
+    return;
+  }
+
+  bar.hidden = false;
+  bar.innerHTML =
+    pills
+      .map(
+        (p) => `
+      <button type="button" class="active-filter-pill" data-remove-filter="${escapeHtml(p.kind)}" aria-label="Quitar filtro ${escapeHtml(p.label)}">
+        <span>${escapeHtml(p.label)}</span>
+        <span aria-hidden="true">&times;</span>
+      </button>
+    `
+      )
+      .join("") +
+    (pills.length > 1
+      ? `<button type="button" class="clear-filters-btn" data-clear-filters="true">Limpiar todo</button>`
+      : "");
+}
+
+function removeFilter(kind) {
+  if (kind === "campus") {
+    state.campus = "Todos";
+    document.querySelectorAll("#campus-filters .chip").forEach((c) => {
+      c.classList.toggle("is-active", c.dataset.campus === "Todos");
+    });
+  } else if (kind === "iniciativa") {
+    state.iniciativa = "Todas";
+    document.querySelectorAll("#iniciativa-filters .chip").forEach((c) => {
+      c.classList.toggle("is-active", c.dataset.iniciativa === "Todas");
+    });
+  } else if (kind === "generacion") {
+    state.generacion = "Todas";
+    document.querySelectorAll("#generacion-filters .chip").forEach((c) => {
+      c.classList.toggle("is-active", c.dataset.generacion === "Todas");
+    });
+  } else if (kind === "search") {
+    state.search = "";
+    const searchInput = document.getElementById("search-anuncios");
+    if (searchInput) searchInput.value = "";
+  }
+  renderAnuncios();
 }
 
 function clearAnunciosFilters() {
@@ -564,6 +695,9 @@ function renderAnuncios() {
     state.iniciativa !== "Todas" ||
     state.generacion !== "Todas" ||
     state.search.trim() !== "";
+
+  updateMobileFiltersButton();
+  renderActiveFilters();
 
   meta.innerHTML = `
     <span>Mostrando ${filtered.length} de ${state.anuncios.length} avisos</span>
@@ -863,9 +997,13 @@ function renderFaq() {
       <div class="faq-item ${idx === 0 ? "is-open" : ""}">
         <button type="button" class="faq-trigger" aria-expanded="${idx === 0}">
           <span>${escapeHtml(item.pregunta)}</span>
-          <span aria-hidden="true">+</span>
+          <span class="faq-plus" aria-hidden="true">+</span>
         </button>
-        <div class="faq-answer">${escapeHtml(item.respuesta)}</div>
+        <div class="faq-answer-wrap">
+          <div class="faq-answer">
+            <div class="faq-answer__inner">${escapeHtml(item.respuesta)}</div>
+          </div>
+        </div>
       </div>
     `
     )
@@ -972,7 +1110,7 @@ async function copyTextToClipboard(text) {
   ta.remove();
 }
 
-async function shareEvent(item) {
+async function shareEvent(item, triggerBtn) {
   const url = buildEventShareUrl(item.id);
   if (navigator.share) {
     try {
@@ -992,6 +1130,17 @@ async function shareEvent(item) {
   try {
     await copyTextToClipboard(url);
     showToast("Enlace copiado para compartir");
+    if (triggerBtn && triggerBtn.isConnected) {
+      clearTimeout(triggerBtn._copyTimer);
+      triggerBtn.classList.add("is-copied");
+      triggerBtn.textContent = "✓ Enlace copiado";
+      triggerBtn._copyTimer = setTimeout(() => {
+        if (triggerBtn.isConnected) {
+          triggerBtn.classList.remove("is-copied");
+          triggerBtn.textContent = "Compartir enlace";
+        }
+      }, 2000);
+    }
   } catch (err) {
     showToast("No se pudo copiar el enlace");
   }
@@ -1060,15 +1209,26 @@ function openAnuncioModal(item, { updateUrl = true } = {}) {
 
 function openModal({ eyebrow, title, bodyHtml, footerHtml }) {
   const backdrop = document.getElementById("modal-backdrop");
+  const sheet = backdrop.querySelector(".modal-sheet");
+  clearTimeout(modalCloseTimer);
+
   if (backdrop.hidden && document.activeElement instanceof HTMLElement) {
     lastModalTrigger = document.activeElement;
   }
+  if (sheet) {
+    sheet.classList.remove("is-dragging");
+    sheet.style.transform = "";
+  }
+  backdrop.style.opacity = "";
   document.getElementById("modal-eyebrow").textContent = eyebrow;
   document.getElementById("modal-title").textContent = title;
   document.getElementById("modal-body").innerHTML = bodyHtml;
   document.getElementById("modal-footer").innerHTML = footerHtml;
   backdrop.hidden = false;
   document.body.classList.add("modal-open");
+  requestAnimationFrame(() => {
+    backdrop.classList.add("is-open");
+  });
   const closeBtn = document.getElementById("modal-close");
   if (closeBtn) {
     closeBtn.focus({ preventScroll: true });
@@ -1077,16 +1237,124 @@ function openModal({ eyebrow, title, bodyHtml, footerHtml }) {
 
 function closeModal({ updateUrl = true } = {}) {
   const backdrop = document.getElementById("modal-backdrop");
+  const sheet = backdrop.querySelector(".modal-sheet");
   const wasOpen = !backdrop.hidden;
-  backdrop.hidden = true;
+
+  clearTimeout(modalCloseTimer);
+  backdrop.classList.remove("is-open");
+  backdrop.style.opacity = "";
+  if (sheet) {
+    sheet.classList.remove("is-dragging");
+    sheet.style.transform = "";
+  }
   document.body.classList.remove("modal-open");
+
   if (updateUrl && new URLSearchParams(window.location.search).has("evento")) {
     history.replaceState(null, "", `${window.location.pathname}#${state.activeTab}`);
   }
+
+  const reduceMotion =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduceMotion || !wasOpen) {
+    backdrop.hidden = true;
+  } else {
+    modalCloseTimer = setTimeout(() => {
+      backdrop.hidden = true;
+    }, 220);
+  }
+
   if (wasOpen && lastModalTrigger && lastModalTrigger.isConnected) {
     lastModalTrigger.focus({ preventScroll: true });
   }
   lastModalTrigger = null;
+}
+
+function initModalSwipe() {
+  const backdrop = document.getElementById("modal-backdrop");
+  const sheet = backdrop ? backdrop.querySelector(".modal-sheet") : null;
+  if (!backdrop || !sheet) return;
+
+  let startY = 0;
+  let currentY = 0;
+  let startTime = 0;
+  let dragging = false;
+
+  sheet.addEventListener(
+    "touchstart",
+    (e) => {
+      if (window.innerWidth >= 900 || sheet.scrollTop > 0 || e.touches.length !== 1) return;
+      startY = e.touches[0].clientY;
+      currentY = startY;
+      startTime = Date.now();
+      dragging = true;
+    },
+    { passive: true }
+  );
+
+  sheet.addEventListener(
+    "touchmove",
+    (e) => {
+      if (!dragging) return;
+      const dy = e.touches[0].clientY - startY;
+      if (dy <= 0) {
+        sheet.classList.remove("is-dragging");
+        sheet.style.transform = "";
+        backdrop.style.opacity = "";
+        return;
+      }
+      currentY = e.touches[0].clientY;
+      sheet.classList.add("is-dragging");
+      sheet.style.transform = `translateY(${dy}px)`;
+      backdrop.style.opacity = String(Math.max(0.25, 1 - dy / 360));
+    },
+    { passive: true }
+  );
+
+  const finishSwipe = () => {
+    if (!dragging) return;
+    dragging = false;
+    const dy = currentY - startY;
+    const elapsed = Math.max(1, Date.now() - startTime);
+    const velocity = dy / elapsed;
+    sheet.classList.remove("is-dragging");
+
+    if (dy > 90 || (dy > 40 && velocity > 0.45)) {
+      closeModal();
+    } else {
+      sheet.style.transform = "";
+      backdrop.style.opacity = "";
+    }
+  };
+
+  sheet.addEventListener("touchend", finishSwipe, { passive: true });
+  sheet.addEventListener("touchcancel", finishSwipe, { passive: true });
+}
+
+function initBackToTop() {
+  const btn = document.getElementById("back-to-top");
+  if (!btn) return;
+
+  const updateVisibility = () => {
+    const show = window.scrollY > 360;
+    clearTimeout(backToTopHideTimer);
+    if (show) {
+      btn.hidden = false;
+      requestAnimationFrame(() => btn.classList.add("is-visible"));
+    } else {
+      btn.classList.remove("is-visible");
+      backToTopHideTimer = setTimeout(() => {
+        if (!btn.classList.contains("is-visible")) {
+          btn.hidden = true;
+        }
+      }, 200);
+    }
+  };
+
+  window.addEventListener("scroll", updateVisibility, { passive: true });
+  btn.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  updateVisibility();
 }
 
 function applyRouteFromLocation() {
@@ -1214,9 +1482,31 @@ function bindGlobalEvents() {
       return;
     }
 
+    const removeFilterBtn = e.target.closest("[data-remove-filter]");
+    if (removeFilterBtn) {
+      removeFilter(removeFilterBtn.dataset.removeFilter);
+      return;
+    }
+
+    const toggleFiltersBtn = e.target.closest("#toggle-filters-btn");
+    if (toggleFiltersBtn) {
+      const bar = document.getElementById("filters-bar");
+      if (bar) {
+        const expanded = bar.classList.toggle("is-expanded");
+        toggleFiltersBtn.setAttribute("aria-expanded", String(expanded));
+        if (expanded) {
+          requestAnimationFrame(updateScrollHints);
+        }
+      }
+      return;
+    }
+
     const viewBtn = e.target.closest("[data-anuncios-view]");
     if (viewBtn) {
       state.anunciosView = viewBtn.dataset.anunciosView === "timeline" ? "timeline" : "cards";
+      try {
+        localStorage.setItem("trasciende_anuncios_view", state.anunciosView);
+      } catch (err) {}
       document.querySelectorAll("[data-anuncios-view]").forEach((btn) => {
         const active = btn === viewBtn;
         btn.classList.toggle("is-active", active);
@@ -1256,6 +1546,10 @@ function bindGlobalEvents() {
       updateSavedChip();
       renderFeatured();
       renderAnuncios();
+      document.querySelectorAll(`[data-save-id="${CSS.escape(id)}"]`).forEach((btn) => {
+        btn.classList.add("just-saved");
+        setTimeout(() => btn.classList.remove("just-saved"), 320);
+      });
       return;
     }
 
@@ -1263,7 +1557,7 @@ function bindGlobalEvents() {
     if (shareBtn) {
       const item = state.anuncios.find((a) => a.id === shareBtn.dataset.shareId);
       if (item) {
-        shareEvent(item);
+        shareEvent(item, shareBtn);
       }
       return;
     }
@@ -1355,6 +1649,23 @@ function bindGlobalEvents() {
       if (backdrop && !backdrop.hidden) {
         closeModal();
       }
+      return;
+    }
+
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "Home" || e.key === "End") {
+      const group = e.target.closest(".desktop-nav, .mobile-tabs, .segmented-control");
+      if (!group) return;
+      const buttons = Array.from(group.querySelectorAll("button"));
+      const idx = buttons.indexOf(e.target);
+      if (idx === -1 || !buttons.length) return;
+
+      e.preventDefault();
+      let nextIdx = idx;
+      if (e.key === "ArrowRight") nextIdx = (idx + 1) % buttons.length;
+      if (e.key === "ArrowLeft") nextIdx = (idx - 1 + buttons.length) % buttons.length;
+      if (e.key === "Home") nextIdx = 0;
+      if (e.key === "End") nextIdx = buttons.length - 1;
+      buttons[nextIdx].focus();
     }
   });
 
