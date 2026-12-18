@@ -42,6 +42,8 @@ const state = {
   informes: [],
   equipoData: { equipo: [], aliados: [] },
   faq: [],
+  galeria: [],
+  lightboxIndex: null,
   player: {
     index: 0,
     playing: false,
@@ -167,7 +169,7 @@ async function loadJSON(path) {
 async function init() {
   initTheme();
   try {
-    const [anuncios, ecosistema, episodios, informes, equipoData, faq, kiuExtras] =
+    const [anuncios, ecosistema, episodios, informes, equipoData, faq, galeria, kiuExtras] =
       await Promise.all([
         loadJSON("./data/anuncios.json"),
         loadJSON("./data/ecosistema.json"),
@@ -175,6 +177,7 @@ async function init() {
         loadJSON("./data/informes.json"),
         loadJSON("./data/equipo.json"),
         loadJSON("./data/faq.json"),
+        loadJSON("./data/galeria.json").catch(() => []),
         fetchKiuActivities()
       ]);
 
@@ -184,6 +187,7 @@ async function init() {
     state.informes = informes;
     state.equipoData = equipoData;
     state.faq = faq;
+    state.galeria = Array.isArray(galeria) ? galeria : [];
 
     syncSavedIds();
     initAnunciosView();
@@ -194,6 +198,7 @@ async function init() {
     renderGeneracionFilters();
     renderInformesFilters();
     renderFeatured();
+    renderGaleria();
     renderAnuncios();
     renderEcosistema();
     renderInformes();
@@ -873,6 +878,176 @@ function renderFeatured() {
   container.innerHTML = featured.map(createAnuncioCard).join("");
 }
 
+function getActiveGalleryIndex() {
+  const track = document.getElementById("galeria-track");
+  if (!track) return 0;
+  const slides = Array.from(track.querySelectorAll(".gallery-slide"));
+  if (!slides.length) return 0;
+
+  let closestIdx = 0;
+  let minDiff = Infinity;
+  const currentLeft = track.scrollLeft;
+  slides.forEach((slide, idx) => {
+    const diff = Math.abs(slide.offsetLeft - currentLeft);
+    if (diff < minDiff) {
+      minDiff = diff;
+      closestIdx = idx;
+    }
+  });
+  return closestIdx;
+}
+
+function updateGalleryIndicator() {
+  const track = document.getElementById("galeria-track");
+  const counter = document.getElementById("gallery-counter");
+  const dots = document.querySelectorAll("#galeria-dots .gallery-dot");
+  const total = state.galeria.length;
+  if (!track || !total) return;
+
+  const activeIdx = getActiveGalleryIndex();
+  if (counter) {
+    counter.textContent = `${activeIdx + 1} / ${total}`;
+  }
+  dots.forEach((dot, idx) => {
+    const isCurrent = idx === activeIdx;
+    dot.classList.toggle("is-active", isCurrent);
+    dot.setAttribute("aria-current", isCurrent ? "true" : "false");
+  });
+}
+
+function scrollGalleryTo(index) {
+  const track = document.getElementById("galeria-track");
+  if (!track) return;
+  const slides = Array.from(track.querySelectorAll(".gallery-slide"));
+  if (!slides.length) return;
+  const safeIdx = ((index % slides.length) + slides.length) % slides.length;
+  track.scrollTo({ left: slides[safeIdx].offsetLeft, behavior: "smooth" });
+}
+
+function scrollGalleryBy(delta) {
+  const track = document.getElementById("galeria-track");
+  if (!track || !state.galeria.length) return;
+  const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+  if (delta > 0 && track.scrollLeft >= maxScroll - 6) {
+    track.scrollTo({ left: 0, behavior: "smooth" });
+    return;
+  }
+  if (delta < 0 && track.scrollLeft <= 6) {
+    track.scrollTo({ left: maxScroll, behavior: "smooth" });
+    return;
+  }
+  const slides = Array.from(track.querySelectorAll(".gallery-slide"));
+  if (!slides.length) return;
+  const currentIdx = getActiveGalleryIndex();
+  const nextIdx = Math.max(0, Math.min(slides.length - 1, currentIdx + delta));
+  track.scrollTo({ left: slides[nextIdx].offsetLeft, behavior: "smooth" });
+}
+
+function renderGaleria() {
+  const section = document.getElementById("galeria-section");
+  const track = document.getElementById("galeria-track");
+  const dotsEl = document.getElementById("galeria-dots");
+  if (!section || !track || !dotsEl) return;
+
+  if (!state.galeria.length) {
+    section.hidden = true;
+    track.innerHTML = "";
+    dotsEl.innerHTML = "";
+    return;
+  }
+
+  section.hidden = false;
+  track.innerHTML = state.galeria
+    .map(
+      (item, idx) => `
+      <button
+        type="button"
+        class="gallery-slide"
+        data-gallery-index="${idx}"
+        aria-label="Ampliar foto: ${escapeHtml(item.evento)}"
+      >
+        <div class="gallery-slide__media">
+          <img
+            src="${escapeHtml(item.imagen)}"
+            alt="${escapeHtml(item.alt || item.evento)}"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <div class="gallery-slide__caption">
+          <span class="gallery-slide__tag">Recuerdo</span>
+          <strong>${escapeHtml(item.evento)}</strong>
+        </div>
+      </button>
+    `
+    )
+    .join("");
+
+  dotsEl.innerHTML = state.galeria
+    .map(
+      (item, idx) => `
+      <button
+        type="button"
+        class="gallery-dot ${idx === 0 ? "is-active" : ""}"
+        data-gallery-dot="${idx}"
+        aria-label="Ir a foto ${idx + 1}: ${escapeHtml(item.evento)}"
+      ></button>
+    `
+    )
+    .join("");
+
+  if (!track.dataset.bound) {
+    track.dataset.bound = "true";
+    let ticking = false;
+    track.addEventListener(
+      "scroll",
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          updateGalleryIndicator();
+          ticking = false;
+        });
+      },
+      { passive: true }
+    );
+    window.addEventListener("resize", updateGalleryIndicator, { passive: true });
+  }
+
+  updateGalleryIndicator();
+}
+
+function openGalleryModal(index) {
+  const total = state.galeria.length;
+  if (!total) return;
+  const idx = ((index % total) + total) % total;
+  const item = state.galeria[idx];
+
+  openModal({
+    eyebrow: `Galería de recuerdos · ${idx + 1} / ${total}`,
+    title: item.evento,
+    bodyHtml: `
+      <figure class="lightbox-figure">
+        <img
+          src="${escapeHtml(item.imagen)}"
+          alt="${escapeHtml(item.alt || item.evento)}"
+        />
+      </figure>
+    `,
+    footerHtml: `
+      <button type="button" class="btn btn--secondary" data-lightbox-nav="prev">&larr; Anterior</button>
+      <button type="button" class="btn btn--secondary" data-lightbox-nav="next">Siguiente &rarr;</button>
+      <button type="button" class="btn btn--primary" id="modal-ok-btn">Cerrar</button>
+    `
+  });
+
+  state.lightboxIndex = idx;
+  const sheet = document.querySelector("#modal-backdrop .modal-sheet");
+  if (sheet) {
+    sheet.classList.add("modal-sheet--wide");
+  }
+}
+
 function renderAnuncios() {
   const container = document.getElementById("anuncios-list");
   const meta = document.getElementById("anuncios-count");
@@ -1461,6 +1636,7 @@ function openModal({ eyebrow, title, bodyHtml, footerHtml }) {
   const backdrop = document.getElementById("modal-backdrop");
   const sheet = backdrop.querySelector(".modal-sheet");
   clearTimeout(modalCloseTimer);
+  state.lightboxIndex = null;
 
   if (backdrop.hidden && document.activeElement instanceof HTMLElement) {
     lastModalTrigger = document.activeElement;
@@ -1491,6 +1667,7 @@ function closeModal({ updateUrl = true } = {}) {
   const wasOpen = !backdrop.hidden;
 
   clearTimeout(modalCloseTimer);
+  state.lightboxIndex = null;
   backdrop.classList.remove("is-open");
   backdrop.style.opacity = "";
   if (sheet) {
@@ -1750,6 +1927,35 @@ function bindGlobalEvents() {
       return;
     }
 
+    const gallerySlideBtn = e.target.closest("[data-gallery-index]");
+    if (gallerySlideBtn) {
+      openGalleryModal(Number(gallerySlideBtn.dataset.galleryIndex));
+      return;
+    }
+
+    if (e.target.closest("#gallery-prev")) {
+      scrollGalleryBy(-1);
+      return;
+    }
+
+    if (e.target.closest("#gallery-next")) {
+      scrollGalleryBy(1);
+      return;
+    }
+
+    const galleryDotBtn = e.target.closest("[data-gallery-dot]");
+    if (galleryDotBtn) {
+      scrollGalleryTo(Number(galleryDotBtn.dataset.galleryDot));
+      return;
+    }
+
+    const lightboxNavBtn = e.target.closest("[data-lightbox-nav]");
+    if (lightboxNavBtn && state.lightboxIndex !== null) {
+      const delta = lightboxNavBtn.dataset.lightboxNav === "prev" ? -1 : 1;
+      openGalleryModal(state.lightboxIndex + delta);
+      return;
+    }
+
     const campusChip = e.target.closest("#campus-filters .chip");
     if (campusChip) {
       state.campus = campusChip.dataset.campus;
@@ -1997,6 +2203,20 @@ function bindGlobalEvents() {
     }
 
     if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "Home" || e.key === "End") {
+      const backdrop = document.getElementById("modal-backdrop");
+      if (backdrop && !backdrop.hidden && state.lightboxIndex !== null) {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          openGalleryModal(state.lightboxIndex + 1);
+          return;
+        }
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          openGalleryModal(state.lightboxIndex - 1);
+          return;
+        }
+      }
+
       const group = e.target.closest(".desktop-nav, .mobile-tabs, .segmented-control");
       if (!group) return;
       const buttons = Array.from(group.querySelectorAll("button"));

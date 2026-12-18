@@ -1,0 +1,50 @@
+[
+  {
+    "id": "intercambio-colombia",
+    "evento": "Intercambio en Colombia",
+    "imagen": "./assets/galeria/intercambio-colombia.jpg",
+    "alt": "Estudiantes de Trasciende durante el Intercambio en Colombia"
+  },
+  {
+    "id": "mexico-siglo-xxi",
+    "evento": "México Siglo XXI",
+    "imagen": "./assets/galeria/mexico-siglo-xxi.jpg",
+    "alt": "Comunidad Trasciende asistiendo a México Siglo XXI"
+  },
+  {
+    "id": "mexico-trasciende",
+    "evento": "México Trasciende",
+    "imagen": "./assets/galeria/mexico-trasciende.jpg",
+    "alt": "Recuerdo del evento México Trasciende"
+  },
+  {
+    "id": "platica-jacinda-ardern",
+    "evento": "Plática de Jacinda Ardern",
+    "imagen": "./assets/galeria/platica-jacinda-ardern.jpg",
+    "alt": "Participación en la plática de Jacinda Ardern"
+  },
+  {
+    "id": "reto-emprendimiento",
+    "evento": "Reto Emprendimiento",
+    "imagen": "./assets/galeria/reto-emprendimiento.jpg",
+    "alt": "Estudiantes participando en el Reto Emprendimiento"
+  },
+  {
+    "id": "semana-tec-veracruz",
+    "evento": "Semana Tec Veracruz",
+    "imagen": "./assets/galeria/semana-tec-veracruz.jpg",
+    "alt": "Grupo de estudiantes durante la Semana Tec Veracruz"
+  },
+  {
+    "id": "torneo-futbol",
+    "evento": "Torneo de Futbol",
+    "imagen": "./assets/galeria/torneo-futbol.jpg",
+    "alt": "Partido del equipo en el Torneo de Futbol Trasciende"
+  },
+  {
+    "id": "torneo-futbol-porras",
+    "evento": "Torneo de Futbol (Porras)",
+    "imagen": "./assets/galeria/torneo-futbol-porras.jpg",
+    "alt": "Porra apoyando al equipo en el Torneo de Futbol Trasciende"
+  }
+]

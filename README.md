@@ -16,13 +16,15 @@ trasciende-web/
 ├── favicon.svg                 # Ícono del portal (flecha oficial de Trasciende)
 ├── og-image.png                # Imagen previa para compartir en WhatsApp y redes (1200x630)
 ├── assets/
-│   └── eventos/                # PDFs y flyers de eventos (ej. verano-trasciende-2027-praga.pdf)
+│   ├── eventos/                # PDFs y flyers de eventos (ej. verano-trasciende-2027-praga.pdf)
+│   └── galeria/                # Fotos optimizadas para el carrusel de recuerdos
 ├── data/
 │   ├── anuncios.json           # Próximos eventos, convocatorias y avisos
 │   ├── ecosistema.json         # Las 7 iniciativas del ecosistema y sus enlaces
 │   ├── episodios.json          # Episodios de ADN Trasciende (si está vacío [] muestra "Próximamente")
 │   ├── informes.json           # Informes semestrales (si está vacío [] muestra "Próximamente")
 │   ├── equipo.json             # Coordinación regional, Mesa Directiva y aliados estratégicos
+│   ├── galeria.json            # Catálogo de recuerdos del carrusel en Inicio
 │   └── faq.json                # Preguntas frecuentes
 └── integrations/
     └── kiu.js                  # URL oficial de la PWA de Kiu y adaptador futuro para su API
@@ -105,6 +107,11 @@ Puedes editar descripciones, acceso o agregar botones externos dentro de `"enlac
 ### 5. Preguntas frecuentes (`data/faq.json`)
 
 Agrega o edita objetos con `{ "pregunta": "...", "respuesta": "..." }`.
+
+### 6. Galería de recuerdos (`data/galeria.json` + `assets/galeria/`)
+
+1. Guarda la imagen optimizada (`.jpg`, `.png` o `.webp`) dentro de `assets/galeria/`.
+2. Agrega una entrada en `data/galeria.json` con `{ "id": "...", "evento": "Nombre del evento", "imagen": "./assets/galeria/archivo.jpg", "alt": "Descripción breve" }`.
 
 ---
 
