@@ -10,6 +10,11 @@
   />
   <meta name="theme-color" content="#111216" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Trasciende" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_MX" />
   <meta property="og:site_name" content="Ecosistema Trasciende" />
@@ -346,6 +351,7 @@
         <div class="view-toggle" role="group" aria-label="Vista de anuncios">
           <button type="button" class="view-btn is-active" data-anuncios-view="cards" aria-pressed="true">Tarjetas</button>
           <button type="button" class="view-btn" data-anuncios-view="timeline" aria-pressed="false">Línea de tiempo</button>
+          <button type="button" class="view-btn" data-anuncios-view="calendar" aria-pressed="false">Calendario</button>
         </div>
       </div>
       <div id="anuncios-list" class="cards-grid"></div>
@@ -423,6 +429,7 @@
         <a class="footer-link" href="https://www.instagram.com/fc_trasciende/" target="_blank" rel="noopener noreferrer">IG Futbol Varonil (@fc_trasciende)</a>
         <a class="footer-link" href="https://plataforma-trasciende-oficial.pages.dev/" target="_blank" rel="noopener noreferrer">App Kiu (PWA)</a>
         <a class="footer-link" href="mailto:paul.roldan@tec.mx">paul.roldan@tec.mx</a>
+        <button type="button" id="install-app-btn" class="footer-link footer-link--accent" hidden>Instalar app</button>
       </nav>
     </div>
   </footer>

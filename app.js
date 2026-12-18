@@ -6,10 +6,29 @@ let highlightTimer = null;
 let lastModalTrigger = null;
 let modalCloseTimer = null;
 let backToTopHideTimer = null;
+let deferredInstallPrompt = null;
+
+const MONTH_NAMES_ES = [
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre"
+];
+
+const WEEKDAYS_SHORT_ES = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 
 const state = {
   activeTab: "inicio",
   anunciosView: "cards",
+  calendarMonth: null,
   campus: "Todos",
   iniciativa: "Todas",
   generacion: "Todas",
@@ -184,6 +203,7 @@ async function init() {
     initScrollHints();
     initModalSwipe();
     initBackToTop();
+    initPwa();
     applyRouteFromLocation();
     window.addEventListener("popstate", applyRouteFromLocation);
     window.addEventListener("hashchange", applyRouteFromLocation);
@@ -337,7 +357,7 @@ function initAnunciosView() {
   let savedView = "cards";
   try {
     const stored = localStorage.getItem("trasciende_anuncios_view");
-    if (stored === "timeline" || stored === "cards") {
+    if (stored === "timeline" || stored === "calendar" || stored === "cards") {
       savedView = stored;
     }
   } catch (e) {}
@@ -348,6 +368,207 @@ function initAnunciosView() {
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-pressed", String(active));
   });
+}
+
+function parseEventMonth(item) {
+  if (item.calendario && item.calendario.inicio) {
+    const exactStart = parseCalendarStartDate(item.calendario.inicio);
+    if (exactStart) {
+      let exactEnd = item.calendario.fin ? parseCalendarStartDate(item.calendario.fin) : null;
+      if (exactEnd && item.calendario.todoElDia) {
+        exactEnd = new Date(exactEnd.getFullYear(), exactEnd.getMonth(), exactEnd.getDate() - 1);
+      }
+      if (!exactEnd || exactEnd < exactStart) {
+        exactEnd = exactStart;
+      }
+      return {
+        year: exactStart.getFullYear(),
+        month: exactStart.getMonth(),
+        exactStart,
+        exactEnd
+      };
+    }
+  }
+
+  const label = normalizeText(`${item.mesEtiqueta || ""} ${item.fecha || ""}`);
+  const yearMatch = label.match(/\b(20\d{2})\b/);
+  if (!yearMatch) return null;
+
+  const monthIdx = MONTH_NAMES_ES.findIndex((name) => label.includes(name));
+  if (monthIdx === -1) return null;
+
+  return {
+    year: Number(yearMatch[1]),
+    month: monthIdx,
+    exactStart: null,
+    exactEnd: null
+  };
+}
+
+function renderCalendarView(filtered) {
+  const entries = filtered.map((item) => ({ item, info: parseEventMonth(item) }));
+  const monthMap = new Map();
+
+  entries.forEach(({ info }) => {
+    if (!info) return;
+    const key = `${info.year}-${info.month}`;
+    if (!monthMap.has(key)) {
+      monthMap.set(key, { year: info.year, month: info.month });
+    }
+  });
+
+  const sortedMonths = Array.from(monthMap.values()).sort(
+    (a, b) => a.year - b.year || a.month - b.month
+  );
+
+  if (!state.calendarMonth) {
+    if (sortedMonths.length) {
+      state.calendarMonth = { ...sortedMonths[0] };
+    } else {
+      const now = new Date();
+      state.calendarMonth = { year: now.getFullYear(), month: now.getMonth() };
+    }
+  }
+
+  const { year, month } = state.calendarMonth;
+  const firstDayOfMonth = new Date(year, month, 1);
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const startOffset = (firstDayOfMonth.getDay() + 6) % 7;
+  const prevMonthDays = new Date(year, month, 0).getDate();
+  const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+
+  const now = new Date();
+  const todayYear = now.getFullYear();
+  const todayMonth = now.getMonth();
+  const todayDate = now.getDate();
+
+  const confirmedThisMonth = [];
+  const monthOnlyThisMonth = [];
+  const undatedEvents = [];
+
+  entries.forEach(({ item, info }) => {
+    if (!info) {
+      undatedEvents.push(item);
+      return;
+    }
+    if (info.exactStart) {
+      const monthStart = new Date(year, month, 1);
+      const monthEnd = new Date(year, month, daysInMonth);
+      if (info.exactStart <= monthEnd && info.exactEnd >= monthStart) {
+        confirmedThisMonth.push({ item, info });
+      }
+    } else if (info.year === year && info.month === month) {
+      monthOnlyThisMonth.push(item);
+    }
+  });
+
+  const monthPillsHtml = sortedMonths.length
+    ? `<div class="cal-month-pills" role="group" aria-label="Meses con eventos">
+        ${sortedMonths
+          .map((m) => {
+            const active = m.year === year && m.month === month;
+            const shortMonth = MONTH_NAMES_ES[m.month].slice(0, 3);
+            return `<button type="button" class="cal-month-pill ${active ? "is-active" : ""}" data-cal-jump="${m.year}-${m.month}">${escapeHtml(shortMonth)} ${m.year}</button>`;
+          })
+          .join("")}
+      </div>`
+    : "";
+
+  const cellsHtml = [];
+  for (let i = 0; i < totalCells; i += 1) {
+    const dayNum = i - startOffset + 1;
+    if (dayNum < 1) {
+      cellsHtml.push(
+        `<div class="cal-day cal-day--outside"><span class="cal-day__num">${prevMonthDays + dayNum}</span></div>`
+      );
+      continue;
+    }
+    if (dayNum > daysInMonth) {
+      cellsHtml.push(
+        `<div class="cal-day cal-day--outside"><span class="cal-day__num">${dayNum - daysInMonth}</span></div>`
+      );
+      continue;
+    }
+
+    const cellDate = new Date(year, month, dayNum);
+    const dayEvents = confirmedThisMonth.filter(
+      ({ info }) => cellDate >= info.exactStart && cellDate <= info.exactEnd
+    );
+    const isToday = year === todayYear && month === todayMonth && dayNum === todayDate;
+    const classes = [
+      "cal-day",
+      isToday ? "cal-day--today" : "",
+      dayEvents.length ? "cal-day--has-event" : ""
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    const chipsHtml = dayEvents
+      .map(
+        ({ item }) =>
+          `<button type="button" class="cal-event-chip" data-detail-id="${escapeHtml(item.id)}" title="${escapeHtml(item.titulo)}">${escapeHtml(item.titulo)}</button>`
+      )
+      .join("");
+
+    cellsHtml.push(
+      `<div class="${classes}">
+        <span class="cal-day__num">${dayNum}</span>
+        ${chipsHtml ? `<div class="cal-day__events">${chipsHtml}</div>` : ""}
+      </div>`
+    );
+  }
+
+  const renderSublist = (title, items) => {
+    if (!items.length) return "";
+    return `
+      <div>
+        <div class="cal-sublist__title">${escapeHtml(title)}</div>
+        <div class="cal-sublist__items">
+          ${items
+            .map(
+              (item) => `
+            <button type="button" class="cal-sublist__item" data-detail-id="${escapeHtml(item.id)}">
+              <div>
+                <strong>${escapeHtml(item.titulo)}</strong>
+                <div class="cal-sublist__meta">${escapeHtml(item.iniciativa)} · ${escapeHtml(item.ubicacion)}</div>
+              </div>
+              <span class="tag tag--kiu">${escapeHtml(item.fecha)}</span>
+            </button>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
+    `;
+  };
+
+  const sublistsContent = [
+    renderSublist("Eventos confirmados este mes", confirmedThisMonth.map((e) => e.item)),
+    renderSublist("Eventos de este mes (día por confirmar)", monthOnlyThisMonth),
+    renderSublist("Próximamente (mes por confirmar)", undatedEvents)
+  ]
+    .filter(Boolean)
+    .join("");
+
+  return `
+    <div class="cal-header">
+      <div class="cal-title">${escapeHtml(MONTH_NAMES_ES[month])} ${year}</div>
+      <div class="cal-nav">
+        <button type="button" class="cal-nav-btn" data-cal-nav="prev" aria-label="Mes anterior">&larr; Anterior</button>
+        <button type="button" class="cal-nav-btn" data-cal-nav="next" aria-label="Mes siguiente">Siguiente &rarr;</button>
+      </div>
+    </div>
+    ${monthPillsHtml}
+    <div class="cal-grid">
+      ${WEEKDAYS_SHORT_ES.map((d) => `<div class="cal-weekday">${d}</div>`).join("")}
+      ${cellsHtml.join("")}
+    </div>
+    ${
+      sublistsContent
+        ? `<div class="cal-sublists">${sublistsContent}</div>`
+        : `<div class="cal-sublists"><p class="card__desc">No hay eventos registrados en este mes con los filtros actuales.</p></div>`
+    }
+  `;
 }
 
 function updateScrollHints() {
@@ -708,14 +929,9 @@ function renderAnuncios() {
     }
   `;
 
-  container.className =
-    filtered.length && state.anunciosView === "timeline" ? "timeline-list" : "cards-grid";
-
-  const renderFn = state.anunciosView === "timeline" ? createTimelineItem : createAnuncioCard;
-
-  container.innerHTML = filtered.length
-    ? filtered.map(renderFn).join("")
-    : `
+  if (!filtered.length) {
+    container.className = "cards-grid";
+    container.innerHTML = `
       <div class="card">
         <p class="card__desc">No hay anuncios que coincidan con esos filtros.</p>
         ${
@@ -727,6 +943,18 @@ function renderAnuncios() {
         }
       </div>
     `;
+    return;
+  }
+
+  if (state.anunciosView === "calendar") {
+    container.className = "calendar-shell";
+    container.innerHTML = renderCalendarView(filtered);
+    return;
+  }
+
+  container.className = state.anunciosView === "timeline" ? "timeline-list" : "cards-grid";
+  const renderFn = state.anunciosView === "timeline" ? createTimelineItem : createAnuncioCard;
+  container.innerHTML = filtered.map(renderFn).join("");
 }
 
 function formatTime(sec) {
@@ -1161,10 +1389,30 @@ function openAnuncioModal(item, { updateUrl = true } = {}) {
     `
     : "";
 
+  const pdfItem = materials.find((m) => m.tipo === "pdf");
+  const pdfPreviewBox = pdfItem
+    ? `
+      <div id="modal-pdf-box" class="modal-pdf-box" hidden>
+        <div class="modal-pdf-bar">
+          <span>${escapeHtml(pdfItem.label)}</span>
+          <div class="modal-pdf-actions">
+            <a href="${escapeHtml(pdfItem.url)}" target="_blank" rel="noopener noreferrer">Abrir aparte</a>
+            <a href="${escapeHtml(pdfItem.url)}" download>Descargar</a>
+          </div>
+        </div>
+        <iframe id="modal-pdf-frame" class="modal-pdf-frame" title="${escapeHtml(pdfItem.label)}"></iframe>
+      </div>
+    `
+    : "";
+
   const primaryCta =
     item.ctaUrl === "#kiu" && KIU_CONFIG.webAppUrl
       ? `<a class="btn btn--primary" href="${escapeHtml(KIU_CONFIG.webAppUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.ctaTexto)}</a>`
       : `<button type="button" class="btn btn--primary" id="modal-ok-btn">${escapeHtml(item.ctaTexto)}</button>`;
+
+  const pdfPreviewBtn = pdfItem
+    ? `<button type="button" class="btn btn--secondary" data-preview-pdf="${escapeHtml(pdfItem.url)}" aria-expanded="false">Vista previa PDF</button>`
+    : "";
 
   const materialButtons = materials
     .map(
@@ -1190,9 +1438,11 @@ function openAnuncioModal(item, { updateUrl = true } = {}) {
       <p><strong>Ubicación:</strong> ${escapeHtml(item.ubicacion)}</p>
       <p><strong>Kiu:</strong> ${escapeHtml(item.kiuLabel)}</p>
       <p>${escapeHtml(item.detalle)}</p>
+      ${pdfPreviewBox}
     `,
     footerHtml: `
       ${primaryCta}
+      ${pdfPreviewBtn}
       ${materialButtons}
       <button type="button" class="btn btn--secondary" data-share-id="${safeId}">Compartir enlace</button>
       ${calendarButtons}
@@ -1216,7 +1466,7 @@ function openModal({ eyebrow, title, bodyHtml, footerHtml }) {
     lastModalTrigger = document.activeElement;
   }
   if (sheet) {
-    sheet.classList.remove("is-dragging");
+    sheet.classList.remove("is-dragging", "modal-sheet--wide");
     sheet.style.transform = "";
   }
   backdrop.style.opacity = "";
@@ -1244,8 +1494,12 @@ function closeModal({ updateUrl = true } = {}) {
   backdrop.classList.remove("is-open");
   backdrop.style.opacity = "";
   if (sheet) {
-    sheet.classList.remove("is-dragging");
+    sheet.classList.remove("is-dragging", "modal-sheet--wide");
     sheet.style.transform = "";
+  }
+  const pdfFrame = document.getElementById("modal-pdf-frame");
+  if (pdfFrame) {
+    pdfFrame.removeAttribute("src");
   }
   document.body.classList.remove("modal-open");
 
@@ -1355,6 +1609,49 @@ function initBackToTop() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
   updateVisibility();
+}
+
+function initPwa() {
+  const installBtn = document.getElementById("install-app-btn");
+  const isStandalone =
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+    window.navigator.standalone === true;
+
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch((err) => {
+        console.warn("[PWA] No se pudo registrar service worker:", err);
+      });
+    });
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (installBtn && !isStandalone) {
+      installBtn.hidden = false;
+    }
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    if (installBtn) {
+      installBtn.hidden = true;
+    }
+    showToast("Portal instalado en tu dispositivo");
+  });
+
+  if (installBtn) {
+    installBtn.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try {
+        await deferredInstallPrompt.userChoice;
+      } catch (err) {}
+      deferredInstallPrompt = null;
+      installBtn.hidden = true;
+    });
+  }
 }
 
 function applyRouteFromLocation() {
@@ -1503,7 +1800,9 @@ function bindGlobalEvents() {
 
     const viewBtn = e.target.closest("[data-anuncios-view]");
     if (viewBtn) {
-      state.anunciosView = viewBtn.dataset.anunciosView === "timeline" ? "timeline" : "cards";
+      const nextView = viewBtn.dataset.anunciosView;
+      state.anunciosView =
+        nextView === "timeline" || nextView === "calendar" ? nextView : "cards";
       try {
         localStorage.setItem("trasciende_anuncios_view", state.anunciosView);
       } catch (err) {}
@@ -1513,6 +1812,51 @@ function bindGlobalEvents() {
         btn.setAttribute("aria-pressed", String(active));
       });
       renderAnuncios();
+      return;
+    }
+
+    const calNav = e.target.closest("[data-cal-nav]");
+    if (calNav) {
+      if (!state.calendarMonth) {
+        const now = new Date();
+        state.calendarMonth = { year: now.getFullYear(), month: now.getMonth() };
+      }
+      const delta = calNav.dataset.calNav === "prev" ? -1 : 1;
+      const moved = new Date(state.calendarMonth.year, state.calendarMonth.month + delta, 1);
+      state.calendarMonth = { year: moved.getFullYear(), month: moved.getMonth() };
+      renderAnuncios();
+      return;
+    }
+
+    const calJump = e.target.closest("[data-cal-jump]");
+    if (calJump) {
+      const [yStr, mStr] = String(calJump.dataset.calJump || "").split("-");
+      const y = Number(yStr);
+      const m = Number(mStr);
+      if (!Number.isNaN(y) && !Number.isNaN(m)) {
+        state.calendarMonth = { year: y, month: m };
+        renderAnuncios();
+      }
+      return;
+    }
+
+    const pdfPreviewBtn = e.target.closest("[data-preview-pdf]");
+    if (pdfPreviewBtn) {
+      const box = document.getElementById("modal-pdf-box");
+      const frame = document.getElementById("modal-pdf-frame");
+      const sheet = document.querySelector("#modal-backdrop .modal-sheet");
+      if (box && frame) {
+        const willOpen = box.hidden;
+        if (willOpen && !frame.getAttribute("src")) {
+          frame.setAttribute("src", `${pdfPreviewBtn.dataset.previewPdf}#view=FitH`);
+        }
+        box.hidden = !willOpen;
+        if (sheet) {
+          sheet.classList.toggle("modal-sheet--wide", willOpen);
+        }
+        pdfPreviewBtn.setAttribute("aria-expanded", String(willOpen));
+        pdfPreviewBtn.textContent = willOpen ? "Ocultar PDF" : "Vista previa PDF";
+      }
       return;
     }
 
