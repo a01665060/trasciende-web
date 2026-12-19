@@ -2656,6 +2656,12 @@ function bindGlobalEvents() {
           </div>
         `
         : "";
+      const detailsHtml = [
+        inf.fecha ? `<p><strong>Fecha:</strong> ${escapeHtml(inf.fecha)}</p>` : "",
+        inf.sede ? `<p><strong>Sede:</strong> ${escapeHtml(inf.sede)}</p>` : ""
+      ]
+        .filter(Boolean)
+        .join("");
       const pdfBtn = inf.pdfUrl
         ? `<a class="btn btn--primary" href="${escapeHtml(inf.pdfUrl)}" target="_blank" rel="noopener noreferrer">Descargar PDF</a>`
         : "";
@@ -2664,6 +2670,7 @@ function bindGlobalEvents() {
         title: inf.titulo,
         bodyHtml: `
           ${metricsHtml}
+          ${detailsHtml}
           <p>${escapeHtml(inf.resumen)}</p>
           ${ponentesHtml}
         `,

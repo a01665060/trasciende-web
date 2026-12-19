@@ -2,11 +2,13 @@
   {
     "id": "informe-mexico-trasciende",
     "titulo": "México Trasciende",
-    "periodo": "Evento Insignia · Grupo Estudiantil",
-    "anio": "",
+    "periodo": "21 de noviembre de 2026",
+    "fecha": "Sábado 21 de noviembre de 2026",
+    "anio": "2026",
     "campus": "Campus Ciudad de México (CCM)",
+    "sede": "Carpa de Eventos · Campus Ciudad de México (CCM)",
     "organizador": "Grupo Estudiantil Trasciende",
-    "resumen": "Encuentro organizado por el Grupo Estudiantil Trasciende que reunió a más de 600 asistentes con 5 ponentes referentes en finanzas, ciberseguridad, negocios, deporte y liderazgo.",
+    "resumen": "Encuentro organizado por el Grupo Estudiantil Trasciende el sábado 21 de noviembre de 2026 en la Carpa de Eventos de Campus CCM, que reunió a más de 600 asistentes con 5 ponentes referentes en finanzas, ciberseguridad, negocios, deporte y liderazgo.",
     "metricas": [
       "+600 asistentes",
       "5 ponentes referentes",
