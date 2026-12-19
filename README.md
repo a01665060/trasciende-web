@@ -41,7 +41,7 @@ trasciende-web/
 - **Diseño dual y 3 aspectos visuales:** vista compacta interactiva en móvil (`< 900px`), diagrama orbital animado en 3 niveles en escritorio (`>= 900px`) y selector de tema **Editorial / Trasciende / Alto Contraste** persistido en `localStorage`.
 - **Banner superior dinámico y cuenta regresiva:** el aviso superior toma los eventos con `"urgente": true` y el bloque de Inicio calcula automáticamente los días faltantes al próximo evento con fecha confirmada (`"calendario"`).
 - **Anuncios filtrables y Línea de tiempo:** filtros por campus, iniciativa, generación, buscador sin acentos, vista **Tarjetas / Línea de tiempo** y chip de **Guardados** con contador.
-- **Enlaces compartibles y calendario:** cada evento tiene URL propia (`?evento=<id>#anuncios`), botón para compartir, botón a **Google Calendar** y descarga `.ics`.
+- **Enlaces compartibles y calendario:** cada evento tiene URL propia (`?evento=<id>#anuncios`), botón para compartir y botón directo a **Google Calendar**.
 - **PDFs y flyers en eventos:** soporte nativo para adjuntar presentaciones PDF e imágenes promocionales dentro del modal de cada evento.
 - **Analítica:** Vercel Web Analytics activado (`/_vercel/insights/script.js`).
 
@@ -87,7 +87,7 @@ Copia y pega un bloque como este dentro del arreglo `[ ... ]` en `data/anuncios.
 
 **Notas rápidas sobre los campos:**
 - `"generacion"`: usa `"Todas"` o una cohorte específica (ej. `"Gen 2025"`, `"Gen 2026"`). Los valores distintos a `"Todas"` crean automáticamente un chip de filtro y una etiqueta verde en la tarjeta.
-- `"calendario"`: opcional; si se incluye (`YYYY-MM-DD` o `YYYY-MM-DDTHH:MM` con `"todoElDia": false`), activa la cuenta regresiva en Inicio y los botones de Google Calendar / `.ics`.
+- `"calendario"`: opcional; si se incluye (`YYYY-MM-DD` o `YYYY-MM-DDTHH:MM` con `"todoElDia": false`), activa la cuenta regresiva en Inicio y el botón de **Google Calendar**.
 - `"pdfUrl"` / `"flyerUrl"` (u opcionalmente `"materiales": [{ "label": "...", "url": "...", "tipo": "pdf" }]`): opcionales; si no existen, simplemente omite esas líneas.
 - `"urgente": true`: muestra el evento en el banner superior de toda la web.
 - `"destacado": true`: lo incluye en **Destacados de la semana** en Inicio (máximo 3).

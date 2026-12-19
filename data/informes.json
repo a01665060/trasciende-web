@@ -1,1 +1,43 @@
-[]
+[
+  {
+    "id": "informe-mexico-trasciende",
+    "titulo": "México Trasciende",
+    "periodo": "Evento Insignia · Grupo Estudiantil",
+    "anio": "",
+    "campus": "Campus Ciudad de México (CCM)",
+    "organizador": "Grupo Estudiantil Trasciende",
+    "resumen": "Encuentro organizado por el Grupo Estudiantil Trasciende que reunió a más de 600 asistentes con 5 ponentes referentes en finanzas, ciberseguridad, negocios, deporte y liderazgo.",
+    "metricas": [
+      "+600 asistentes",
+      "5 ponentes referentes",
+      "Organizado por Grupo Estudiantil Trasciende"
+    ],
+    "ponentes": [
+      {
+        "nombre": "Armando Herrera",
+        "area": "Finanzas y Banca",
+        "semblanza": "Director saliente de Nu (a título personal) y exvicepresidente en American Express."
+      },
+      {
+        "nombre": "Israel Reyes",
+        "area": "Ciberseguridad",
+        "semblanza": "Experto internacional en ciberseguridad."
+      },
+      {
+        "nombre": "Federico Cerdas",
+        "area": "Negocios",
+        "semblanza": "Ponente de Negocios en el Main Stage."
+      },
+      {
+        "nombre": "Gerardo Galindo",
+        "area": "Deporte",
+        "semblanza": "Bicampeón con Pumas y excapitán de Rayados."
+      },
+      {
+        "nombre": "Fernando Anzures",
+        "area": "Liderazgo",
+        "semblanza": "Ex-CEO de Coca-Cola, exdirector comercial de Red Bull y fundador de EXMA."
+      }
+    ]
+  }
+]

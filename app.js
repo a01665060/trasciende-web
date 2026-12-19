@@ -847,10 +847,18 @@ function renderInformesFilters() {
     return;
   }
 
-  rail.hidden = false;
   const years = Array.from(
     new Set(state.informes.map((inf) => String(inf.anio || "").trim()).filter(Boolean))
   ).sort((a, b) => b.localeCompare(a));
+
+  if (years.length < 2) {
+    state.informesAnio = "Todos";
+    rail.hidden = true;
+    rail.innerHTML = "";
+    return;
+  }
+
+  rail.hidden = false;
 
   if (state.informesAnio !== "Todos" && !years.includes(state.informesAnio)) {
     state.informesAnio = "Todos";
@@ -1000,14 +1008,17 @@ function buildDiscoveryRecommendations() {
       addRec("programa-trasciende", "Aprovecha encuentros regionales y experiencias de integración");
     } else {
       addRec("programa-trasciende", "Ingreso por invitación y postulación para actividades formativas");
-      addRec("adn-trasciende", "Conoce historias reales de la comunidad en el programa de radio");
+      if (campus === "CCM") {
+        addRec("adn-trasciende", "Programa de radio en CCM con historias reales de la comunidad");
+      }
     }
   } else if (interest === "medios") {
-    addRec("adn-trasciende", "Abierto a todo público para escuchar e inspirarte con invitados");
-    addRec("voces-trasciende", "Embajadores oficiales que difunden y representan el ecosistema");
     if (campus === "CCM") {
+      addRec("adn-trasciende", "Programa de radio exclusivo en Campus CCM");
+      addRec("voces-trasciende", "Embajadores oficiales que difunden y representan el ecosistema");
       addRec("grupo-estudiantil", "Organiza campañas, foros y eventos en Campus CCM");
     } else {
+      addRec("voces-trasciende", "Embajadores oficiales que difunden y representan el ecosistema");
       addRec("programa-trasciende", "Base regional para postularte y participar en proyectos");
     }
   } else if (interest === "deporte") {
@@ -1041,7 +1052,7 @@ function renderDiscovery() {
   const recs = buildDiscoveryRecommendations();
   const statusNote =
     campus !== "CCM" && status === "nuevo"
-      ? `Nota: El Grupo Estudiantil opera exclusivamente en CCM; en ${campus} puedes seguir los eventos regionales del Programa.`
+      ? `Nota: El Grupo Estudiantil y ADN Trasciende operan exclusivamente en CCM; en ${campus} puedes seguir los eventos regionales del Programa.`
       : campus === "CCM"
       ? "Mostrando rutas recomendadas para Campus Ciudad de México (CCM)."
       : `Mostrando rutas recomendadas para Campus ${campus}.`;
@@ -1564,9 +1575,9 @@ function renderInformes() {
           ${inf.metricas.map((m) => `<span class="tag tag--kiu">${escapeHtml(m)}</span>`).join("")}
         </div>
         <div class="card__footer">
-          <span class="card__date">Documento oficial</span>
+          <span class="card__date">${escapeHtml(inf.organizador || "Informe de actividades")}</span>
           <div class="card__actions">
-            <button type="button" class="btn-sm btn-sm--dark" data-informe-id="${escapeHtml(inf.id)}">Vista previa</button>
+            <button type="button" class="btn-sm btn-sm--dark" data-informe-id="${escapeHtml(inf.id)}">Ver informe</button>
           </div>
         </div>
       </article>
@@ -1782,6 +1793,26 @@ function buildGlobalSearchResults(query) {
     }
   });
 
+  state.informes.forEach((inf) => {
+    const ponentesText = Array.isArray(inf.ponentes)
+      ? inf.ponentes.map((p) => `${p.nombre} ${p.area || ""} ${p.semblanza || ""}`).join(" ")
+      : "";
+    const hay = normalizeText(
+      [inf.titulo, inf.periodo, inf.campus, inf.organizador, inf.resumen, ...(inf.metricas || []), ponentesText].join(" ")
+    );
+    if (hay.includes(q)) {
+      results.push({
+        group: "Informes de actividades",
+        badge: "Informe",
+        title: inf.titulo,
+        subtitle: `${inf.periodo} · ${inf.campus}`,
+        action: () => {
+          switchTab("informes");
+        }
+      });
+    }
+  });
+
   state.galeria.forEach((g, idx) => {
     const hay = normalizeText([g.evento, g.alt].join(" "));
     if (hay.includes(q)) {
@@ -1918,54 +1949,6 @@ function buildGoogleCalendarUrl(item) {
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
-function escapeIcsText(value) {
-  return String(value || "")
-    .replace(/\\/g, "\\\\")
-    .replace(/\r?\n/g, "\\n")
-    .replace(/,/g, "\\,")
-    .replace(/;/g, "\\;");
-}
-
-function downloadIcsFile(item) {
-  const cal = item.calendario;
-  if (!cal || !cal.inicio) return;
-
-  const allDay = Boolean(cal.todoElDia);
-  const dtStart = formatCalendarDate(cal.inicio, allDay);
-  const dtEnd = formatCalendarDate(cal.fin || cal.inicio, allDay);
-  const dtStamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
-  const startLine = allDay ? `DTSTART;VALUE=DATE:${dtStart}` : `DTSTART:${dtStart}`;
-  const endLine = allDay ? `DTEND;VALUE=DATE:${dtEnd}` : `DTEND:${dtEnd}`;
-
-  const icsLines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Ecosistema Trasciende//Portal Web//ES",
-    "CALSCALE:GREGORIAN",
-    "BEGIN:VEVENT",
-    `UID:${item.id}@trasciende-web`,
-    `DTSTAMP:${dtStamp}`,
-    startLine,
-    endLine,
-    `SUMMARY:${escapeIcsText(item.titulo)}`,
-    `DESCRIPTION:${escapeIcsText(`${item.detalle}\n\nEnlace: ${buildEventShareUrl(item.id)}`)}`,
-    `LOCATION:${escapeIcsText(item.ubicacion || "")}`,
-    "END:VEVENT",
-    "END:VCALENDAR"
-  ].join("\r\n");
-
-  const blob = new Blob([icsLines], { type: "text/calendar;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `${item.id}.ics`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-  showToast("Evento descargado (.ics)");
-}
-
 function buildEventShareUrl(itemId) {
   return `${window.location.origin}${window.location.pathname}?evento=${encodeURIComponent(itemId)}#anuncios`;
 }
@@ -2070,10 +2053,7 @@ function openAnuncioModal(item, { updateUrl = true } = {}) {
     .join("");
 
   const calendarButtons = hasCalendar
-    ? `
-      <a class="btn btn--secondary" href="${escapeHtml(buildGoogleCalendarUrl(item))}" target="_blank" rel="noopener noreferrer">Google Calendar</a>
-      <button type="button" class="btn btn--ghost" data-ics-id="${safeId}">Descargar .ics</button>
-    `
+    ? `<a class="btn btn--secondary" href="${escapeHtml(buildGoogleCalendarUrl(item))}" target="_blank" rel="noopener noreferrer">Google Calendar</a>`
     : "";
 
   openModal({
@@ -2639,15 +2619,6 @@ function bindGlobalEvents() {
       return;
     }
 
-    const icsBtn = e.target.closest("[data-ics-id]");
-    if (icsBtn) {
-      const item = state.anuncios.find((a) => a.id === icsBtn.dataset.icsId);
-      if (item) {
-        downloadIcsFile(item);
-      }
-      return;
-    }
-
     const detailBtn = e.target.closest("[data-detail-id]");
     if (detailBtn) {
       const item = state.anuncios.find((a) => a.id === detailBtn.dataset.detailId);
@@ -2660,24 +2631,47 @@ function bindGlobalEvents() {
     if (infBtn) {
       const inf = state.informes.find((i) => i.id === infBtn.dataset.informeId);
       if (!inf) return;
+      const metricsHtml = Array.isArray(inf.metricas) && inf.metricas.length
+        ? `<div class="card__meta">${inf.metricas.map((m) => `<span class="tag tag--kiu">${escapeHtml(m)}</span>`).join("")}</div>`
+        : "";
+      const ponentesHtml = Array.isArray(inf.ponentes) && inf.ponentes.length
+        ? `
+          <div>
+            <strong>Ponentes</strong>
+            <ul class="team-roster" style="margin-top: 8px;">
+              ${inf.ponentes
+                .map(
+                  (p) => `
+                <li style="flex-direction: column; align-items: stretch; gap: 4px;">
+                  <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px;">
+                    <span class="team-roster__role">${escapeHtml(p.area || "Ponente")}</span>
+                    <span class="team-roster__name">${escapeHtml(p.nombre)}</span>
+                  </div>
+                  ${p.semblanza ? `<small style="color: var(--text-muted); font-size: 0.82rem;">${escapeHtml(p.semblanza)}</small>` : ""}
+                </li>
+              `
+                )
+                .join("")}
+            </ul>
+          </div>
+        `
+        : "";
+      const pdfBtn = inf.pdfUrl
+        ? `<a class="btn btn--primary" href="${escapeHtml(inf.pdfUrl)}" target="_blank" rel="noopener noreferrer">Descargar PDF</a>`
+        : "";
       openModal({
         eyebrow: `${inf.periodo} · ${inf.campus}`,
         title: inf.titulo,
         bodyHtml: `
+          ${metricsHtml}
           <p>${escapeHtml(inf.resumen)}</p>
-          <ul>${inf.metricas.map((m) => `<li>${escapeHtml(m)}</li>`).join("")}</ul>
+          ${ponentesHtml}
         `,
         footerHtml: `
-          <button type="button" class="btn btn--primary" id="download-inf-btn">Descargar PDF</button>
-          <button type="button" class="btn btn--secondary" id="modal-ok-btn">Cerrar</button>
+          ${pdfBtn}
+          <button type="button" class="btn ${pdfBtn ? "btn--secondary" : "btn--primary"}" id="modal-ok-btn">Cerrar</button>
         `
       });
-      return;
-    }
-
-    if (e.target.closest("#download-inf-btn")) {
-      closeModal();
-      showToast("Descarga lista (agrega el enlace real en data/informes.json)");
       return;
     }
 

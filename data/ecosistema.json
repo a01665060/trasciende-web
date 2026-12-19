@@ -86,9 +86,9 @@
   {
     "id": "adn-trasciende",
     "nombre": "ADN Trasciende",
-    "etiqueta": "Programa de Radio",
+    "etiqueta": "Programa de Radio · Campus CCM",
     "acceso": "Abierto a todo público",
-    "descripcion": "Programa de radio sobre el Programa Trasciende con un invitado diferente en cada episodio —ExaTec, empresarios y alumnos destacados— para conocer su historia e inspirar a la comunidad.",
+    "descripcion": "Programa de radio producido exclusivamente en Campus Ciudad de México (CCM) sobre el Programa Trasciende, con un invitado diferente en cada episodio —ExaTec, empresarios y alumnos destacados— para conocer su historia e inspirar a la comunidad.",
     "kiuIntegrado": false,
     "gridSpan": "span-7",
     "tema": "player"
