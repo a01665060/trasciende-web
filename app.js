@@ -1004,7 +1004,9 @@ function buildDiscoveryRecommendations() {
       addRec("grupo-estudiantil", "Abierto a toda la comunidad en CCM, sin requisitos previos");
     }
     if (status === "miembro") {
-      addRec("kiu", "Consulta actividades del Programa y acumula puntos");
+      if (campus === "CCM") {
+        addRec("kiu", "Consulta actividades del Programa en CCM y acumula puntos");
+      }
       addRec("programa-trasciende", "Aprovecha encuentros regionales y experiencias de integración");
     } else {
       addRec("programa-trasciende", "Ingreso por invitación y postulación para actividades formativas");
@@ -1027,13 +1029,19 @@ function buildDiscoveryRecommendations() {
       addRec("grupo-estudiantil", "Ideal para sumarte a la porra y eventos comunitarios en CCM");
     }
     if (status === "miembro") {
-      addRec("kiu", "Sigue las fechas y actividades oficiales del Programa");
+      if (campus === "CCM") {
+        addRec("kiu", "Sigue las fechas y actividades oficiales del Programa en CCM");
+      } else {
+        addRec("programa-trasciende", "Conecta con estudiantes de los 3 campus de la Región CDMX");
+      }
     } else {
       addRec("programa-trasciende", "Conecta con estudiantes de los 3 campus de la Región CDMX");
     }
   } else if (interest === "academico") {
     if (status === "miembro") {
-      addRec("kiu", "Revisa conferencias, talleres y puntos del Programa Trasciende");
+      if (campus === "CCM") {
+        addRec("kiu", "Revisa conferencias, talleres y puntos del Programa en CCM");
+      }
       addRec("programa-trasciende", "Intercambios, liderazgo y formación integral");
     } else {
       addRec("programa-trasciende", "Acceso por invitación y postulación para todas las carreras");
@@ -1051,11 +1059,9 @@ function renderDiscovery() {
   const { campus, status } = state.discovery;
   const recs = buildDiscoveryRecommendations();
   const statusNote =
-    campus !== "CCM" && status === "nuevo"
-      ? `Nota: El Grupo Estudiantil y ADN Trasciende operan exclusivamente en CCM; en ${campus} puedes seguir los eventos regionales del Programa.`
-      : campus === "CCM"
-      ? "Mostrando rutas recomendadas para Campus Ciudad de México (CCM)."
-      : `Mostrando rutas recomendadas para Campus ${campus}.`;
+    campus !== "CCM"
+      ? `Nota: Grupo Estudiantil, ADN Trasciende y App Kiu operan exclusivamente en CCM; en ${campus} puedes seguir los eventos regionales del Programa.`
+      : "Mostrando rutas recomendadas para Campus Ciudad de México (CCM).";
 
   container.innerHTML = `
     <div class="discovery-result__head">
@@ -2312,12 +2318,12 @@ function openKiuModal() {
     : "";
 
   openModal({
-    eyebrow: "Aplicación Web Oficial (PWA) · Programa Trasciende",
+    eyebrow: "Aplicación Web Oficial (PWA) · Programa Trasciende CCM",
     title: "¿Cómo funciona la App Kiu?",
     bodyHtml: `
       <p>${escapeHtml(KIU_CONFIG.scopeNote)}</p>
       <p><strong>Acceso rápido:</strong> Es una aplicación web instalable (PWA); puedes usarla desde cualquier navegador o agregarla a la pantalla de inicio de tu celular.</p>
-      <p><strong>Sistema de puntos:</strong> Al registrar tu asistencia a sesiones, talleres y vivencias del Programa Trasciende en Kiu, acumulas puntos que reconocen a los estudiantes más activos.</p>
+      <p><strong>Sistema de puntos:</strong> Al registrar tu asistencia a sesiones, talleres y vivencias del Programa Trasciende en Campus Ciudad de México (CCM), acumulas puntos que reconocen a los estudiantes más activos.</p>
       <p><strong>Importante:</strong> Las actividades de Catalyst, Grupo Estudiantil, Voces Trasciende, Equipos de Futbol y ADN Trasciende se difunden aquí mismo en la pestaña de Anuncios.</p>
     `,
     footerHtml: `

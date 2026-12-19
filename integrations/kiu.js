@@ -12,7 +12,7 @@ export const KIU_CONFIG = {
   appStoreUrl: "#",
   playStoreUrl: "#",
   scopeNote:
-    "Kiu (aplicación web instalable / PWA) publica exclusivamente actividades del Programa Trasciende y gestiona su sistema de puntos. No incluye Catalyst ni el resto de iniciativas del ecosistema."
+    "Kiu (aplicación web instalable / PWA) es exclusiva de Campus Ciudad de México (CCM): publica únicamente actividades del Programa Trasciende en CCM y gestiona su sistema de puntos. No incluye Catalyst ni el resto de iniciativas del ecosistema."
 };
 
 /**

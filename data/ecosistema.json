@@ -70,9 +70,9 @@
   {
     "id": "kiu",
     "nombre": "App Kiu",
-    "etiqueta": "Agenda y Puntos · Solo Programa Trasciende",
-    "acceso": "Miembros del Programa Trasciende",
-    "descripcion": "Aplicación oficial donde se anuncian únicamente las actividades del Programa Trasciende (no incluye Catalyst ni el resto de iniciativas). Cuenta con un sistema de puntos para reconocer a los estudiantes más activos.",
+    "etiqueta": "Agenda y Puntos · Programa Trasciende CCM",
+    "acceso": "Miembros del Programa Trasciende CCM",
+    "descripcion": "Aplicación oficial exclusiva de Campus Ciudad de México (CCM) donde se anuncian únicamente las actividades del Programa Trasciende en CCM (no incluye Catalyst ni el resto de iniciativas). Cuenta con un sistema de puntos para reconocer a los estudiantes más activos.",
     "kiuIntegrado": true,
     "gridSpan": "span-5",
     "tema": "accent",
