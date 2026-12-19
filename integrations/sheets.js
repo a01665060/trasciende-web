@@ -1,32 +1,39 @@
 /**
  * Integración con Google Sheets (gestión sin tocar código)
  * --------------------------------------------------------
- * Usa un mismo documento de Google Sheets con pestañas:
- *   - Primera pestaña (o la que definas en `tabs.anuncios`): Anuncios
- *   - Pestaña "FAQ": Preguntas frecuentes (activo, pregunta, respuesta)
- *   - Pestaña "Mesa Directiva": Puestos (activo, cargo, nombre)
+ * Usa un mismo documento de Google Sheets identificado por `gid` de cada pestaña:
+ *   - Anuncios (gid 1583980028)
+ *   - FAQ (gid 433857356)
+ *   - Mesa Directiva (gid 1978967214)
  *
- * Si una pestaña aún no existe en el documento o falla la red,
- * el portal mantiene automáticamente los respaldos locales en data/*.json.
+ * Al usar `gid`, puedes renombrar las pestañas libremente sin romper la conexión.
+ * Si una pestaña falla o la red no responde, el portal usa automáticamente data/*.json.
  */
 
 export const SHEETS_CONFIG = {
   enabled: true,
   spreadsheetId: "1F5rl5fIU1ZTbYiPyhktW2GVQYiKmKHDZLvluGa_bSQ4",
-  tabs: {
-    anuncios: "",
-    faq: "FAQ",
-    mesaDirectiva: "Mesa Directiva"
+  gids: {
+    anuncios: "1583980028",
+    faq: "433857356",
+    mesaDirectiva: "1978967214"
   },
   mode: "replace", // "replace" usa la hoja en lugar de anuncios.json; "merge" combina ambos por id
   timeoutMs: 6000
 };
 
-function buildCsvUrl(tabName = "") {
+function buildCsvUrl(gid = "") {
   if (!SHEETS_CONFIG.spreadsheetId) return "";
   const base = `https://docs.google.com/spreadsheets/d/${SHEETS_CONFIG.spreadsheetId}/gviz/tq?tqx=out:csv`;
-  const cleanTab = String(tabName || "").trim();
-  return cleanTab ? `${base}&sheet=${encodeURIComponent(cleanTab)}` : base;
+  const cleanGid = String(gid || "").trim();
+  const gidParam = cleanGid ? `&gid=${encodeURIComponent(cleanGid)}` : "";
+  return `${base}${gidParam}&_t=${Date.now()}`;
+}
+
+function cleanCell(value) {
+  const trimmed = String(value ?? "").trim();
+  const match = trimmed.match(/^"([\s\S]*)"$/);
+  return match ? match[1].trim() : trimmed;
 }
 
 function normalizeHeader(value) {
@@ -106,8 +113,8 @@ export function parseCsv(text) {
   return rows.filter((r) => r.some((cell) => String(cell || "").trim() !== ""));
 }
 
-async function fetchSheetRows(tabName = "") {
-  const url = buildCsvUrl(tabName);
+async function fetchSheetRows(gid = "", label = "Anuncios") {
+  const url = buildCsvUrl(gid);
   if (!SHEETS_CONFIG.enabled || !url) {
     return { source: "local", headers: [], rows: [] };
   }
@@ -142,7 +149,7 @@ async function fetchSheetRows(tabName = "") {
 
     return { source: "sheets", headers, rows };
   } catch (error) {
-    console.warn(`[Sheets Integration] Respaldo local (${tabName || "Anuncios"}):`, error);
+    console.warn(`[Sheets Integration] Respaldo local (${label}):`, error);
     return { source: "fallback", headers: [], rows: [] };
   } finally {
     if (timer) clearTimeout(timer);
@@ -168,7 +175,7 @@ function slugifyId(text, fallbackIndex) {
 }
 
 function mapRowToAnuncio(obj, idx) {
-  const titulo = (obj.titulo || "").trim();
+  const titulo = cleanCell(obj.titulo);
   if (!titulo) return null;
 
   const isActivo = parseBool(obj.activo, true);
@@ -183,6 +190,7 @@ function mapRowToAnuncio(obj, idx) {
 
   const rawMes = (obj.mesetiqueta || obj.mes_etiqueta || obj.mes || "").trim() || "Próximamente";
   const mesEtiqueta = rawMes.charAt(0).toUpperCase() + rawMes.slice(1);
+  const resumen = cleanCell(obj.resumen);
 
   const item = {
     id: (obj.id || "").trim() || slugifyId(titulo, idx),
@@ -197,8 +205,8 @@ function mapRowToAnuncio(obj, idx) {
     urgente: parseBool(obj.urgente, false),
     kiuPoints: parseBool(obj.kiupoints || obj.kiu_points, false),
     kiuLabel: (obj.kiulabel || obj.kiu_label || "").trim() || "Consultar detalles",
-    resumen: (obj.resumen || "").trim(),
-    detalle: (obj.detalle || obj.resumen || "").trim(),
+    resumen,
+    detalle: cleanCell(obj.detalle) || resumen,
     ubicacion: (obj.ubicacion || "").trim() || "Por confirmar",
     ctaTexto: (obj.ctatexto || obj.cta_texto || "").trim() || "Entendido",
     ctaUrl: (obj.ctaurl || obj.cta_url || "").trim() || "#"
@@ -231,7 +239,7 @@ function mapRowToAnuncio(obj, idx) {
  * Descarga anuncios desde la pestaña principal del Google Sheet.
  */
 export async function fetchSheetsAnuncios() {
-  const result = await fetchSheetRows(SHEETS_CONFIG.tabs.anuncios);
+  const result = await fetchSheetRows(SHEETS_CONFIG.gids.anuncios, "Anuncios");
   if (result.source !== "sheets" || !result.headers.includes("titulo")) {
     return { source: "fallback", items: [] };
   }
@@ -241,12 +249,11 @@ export async function fetchSheetsAnuncios() {
 }
 
 /**
- * Descarga preguntas frecuentes desde la pestaña "FAQ" del Google Sheet.
- * Valida que existan encabezados "pregunta" y "respuesta" para no mezclar pestañas
- * si la hoja aún no ha creado esa pestaña.
+ * Descarga preguntas frecuentes desde la pestaña FAQ del Google Sheet (por GID).
+ * Valida que existan encabezados "pregunta" y "respuesta".
  */
 export async function fetchSheetsFaq() {
-  const result = await fetchSheetRows(SHEETS_CONFIG.tabs.faq);
+  const result = await fetchSheetRows(SHEETS_CONFIG.gids.faq, "FAQ");
   if (
     result.source !== "sheets" ||
     !result.headers.includes("pregunta") ||
@@ -258,8 +265,8 @@ export async function fetchSheetsFaq() {
   const items = result.rows
     .filter((obj) => parseBool(obj.activo, true))
     .map((obj) => ({
-      pregunta: (obj.pregunta || "").trim(),
-      respuesta: (obj.respuesta || "").trim()
+      pregunta: cleanCell(obj.pregunta),
+      respuesta: cleanCell(obj.respuesta)
     }))
     .filter((item) => item.pregunta && item.respuesta);
 
@@ -267,11 +274,11 @@ export async function fetchSheetsFaq() {
 }
 
 /**
- * Descarga integrantes de la Mesa Directiva desde la pestaña "Mesa Directiva".
+ * Descarga integrantes de la Mesa Directiva desde la pestaña Mesa Directiva (por GID).
  * Valida que existan encabezados "cargo" y "nombre".
  */
 export async function fetchSheetsMesaDirectiva() {
-  const result = await fetchSheetRows(SHEETS_CONFIG.tabs.mesaDirectiva);
+  const result = await fetchSheetRows(SHEETS_CONFIG.gids.mesaDirectiva, "Mesa Directiva");
   if (
     result.source !== "sheets" ||
     !result.headers.includes("cargo") ||
@@ -283,8 +290,8 @@ export async function fetchSheetsMesaDirectiva() {
   const items = result.rows
     .filter((obj) => parseBool(obj.activo, true))
     .map((obj) => ({
-      cargo: (obj.cargo || "").trim(),
-      nombre: (obj.nombre || "").trim()
+      cargo: cleanCell(obj.cargo),
+      nombre: cleanCell(obj.nombre)
     }))
     .filter((item) => item.cargo && item.nombre);
 
