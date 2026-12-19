@@ -6,39 +6,39 @@
 
 :root {
   color-scheme: light;
-  --bg: #ffffff;
-  --card-bg: #ffffff;
-  --surface: #f7f7f9;
-  --surface-alt: #f0f1f5;
-  --header-bg: rgba(255, 255, 255, 0.92);
-  --obsidian: #111216;
-  --obsidian-soft: #1b1d24;
-  --inv-bg: #111216;
-  --inv-text: #ffffff;
-  --inv-badge-bg: rgba(255, 255, 255, 0.2);
-  --inv-badge-text: #ffffff;
-  --banner-bg: #111216;
-  --banner-text: #ffffff;
+  --bg: #faf7f2;
+  --card-bg: #fffdf9;
+  --surface: #f2ece2;
+  --surface-alt: #e8dfd2;
+  --header-bg: rgba(250, 247, 242, 0.92);
+  --obsidian: #1f1b18;
+  --obsidian-soft: #2c2622;
+  --inv-bg: #1f1b18;
+  --inv-text: #faf7f2;
+  --inv-badge-bg: rgba(250, 247, 242, 0.2);
+  --inv-badge-text: #faf7f2;
+  --banner-bg: #2a221d;
+  --banner-text: #faf7f2;
   --banner-border: transparent;
-  --dark-card-bg: #111216;
-  --dark-card-border: #111216;
-  --text: #111216;
-  --text-muted: #5a5f6d;
-  --border: #e5e7ee;
-  --accent: #3b5bfd;
-  --accent-soft: #eef1ff;
-  --accent-border: #d6dfff;
-  --hero-dot: #d8dce6;
-  --orbit-ring: #cfd5e4;
-  --orbit-shadow: rgba(17, 18, 22, 0.08);
-  --orbit-center-bg: #111216;
-  --orbit-center-text: #ffffff;
-  --orbit-center-shadow: rgba(17, 18, 22, 0.22);
-  --modal-backdrop: rgba(17, 18, 22, 0.56);
-  --toast-bg: #111216;
-  --toast-text: #ffffff;
-  --success-bg: #ebfaf2;
-  --success-text: #0f6b3e;
+  --dark-card-bg: #241e1a;
+  --dark-card-border: #241e1a;
+  --text: #1f1b18;
+  --text-muted: #5c534a;
+  --border: #dfd6c7;
+  --accent: #9a3412;
+  --accent-soft: #f7e8df;
+  --accent-border: #e4c1ad;
+  --hero-dot: #d9cebd;
+  --orbit-ring: #cfc2af;
+  --orbit-shadow: rgba(31, 27, 24, 0.08);
+  --orbit-center-bg: #1f1b18;
+  --orbit-center-text: #faf7f2;
+  --orbit-center-shadow: rgba(31, 27, 24, 0.2);
+  --modal-backdrop: rgba(31, 27, 24, 0.56);
+  --toast-bg: #1f1b18;
+  --toast-text: #faf7f2;
+  --success-bg: #e8f5ec;
+  --success-text: #14532d;
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 24px;
@@ -46,43 +46,6 @@
   --max-width: 1140px;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-display: "Plus Jakarta Sans", "Inter", sans-serif;
-}
-
-html[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #0b0c10;
-  --card-bg: #14161e;
-  --surface: #1a1d27;
-  --surface-alt: #242836;
-  --header-bg: rgba(11, 12, 16, 0.88);
-  --obsidian: #161923;
-  --obsidian-soft: #1f2330;
-  --inv-bg: #f3f5fb;
-  --inv-text: #0b0c10;
-  --inv-badge-bg: rgba(11, 12, 16, 0.14);
-  --inv-badge-text: #0b0c10;
-  --banner-bg: #151926;
-  --banner-text: #f3f5fb;
-  --banner-border: #262b3b;
-  --dark-card-bg: #151926;
-  --dark-card-border: #2a3044;
-  --text: #f3f5fb;
-  --text-muted: #a1a8bc;
-  --border: #262b3b;
-  --accent: #7c96ff;
-  --accent-soft: rgba(124, 150, 255, 0.15);
-  --accent-border: rgba(124, 150, 255, 0.32);
-  --hero-dot: #262c3f;
-  --orbit-ring: #353d56;
-  --orbit-shadow: rgba(0, 0, 0, 0.38);
-  --orbit-center-bg: #3b5bfd;
-  --orbit-center-text: #ffffff;
-  --orbit-center-shadow: rgba(59, 91, 253, 0.38);
-  --modal-backdrop: rgba(0, 0, 0, 0.72);
-  --toast-bg: #f3f5fb;
-  --toast-text: #0b0c10;
-  --success-bg: rgba(15, 107, 62, 0.22);
-  --success-text: #5ee39f;
 }
 
 html[data-theme="trasciende"] {
@@ -136,6 +99,85 @@ html[data-theme="trasciende"] .orbit-center {
 
 html[data-theme="trasciende"] .kiu-pill__dot {
   background: #f05a84;
+}
+
+html[data-theme="contrast"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --card-bg: #000000;
+  --surface: #0a0a0a;
+  --surface-alt: #1a1a1a;
+  --header-bg: rgba(0, 0, 0, 0.96);
+  --obsidian: #000000;
+  --obsidian-soft: #111111;
+  --inv-bg: #ffd60a;
+  --inv-text: #000000;
+  --inv-badge-bg: #000000;
+  --inv-badge-text: #ffd60a;
+  --banner-bg: #ffd60a;
+  --banner-text: #000000;
+  --banner-border: #ffffff;
+  --dark-card-bg: #000000;
+  --dark-card-border: #ffd60a;
+  --text: #ffffff;
+  --text-muted: #e2e2e2;
+  --border: #ffffff;
+  --accent: #ffd60a;
+  --accent-soft: #1f1b00;
+  --accent-border: #ffd60a;
+  --hero-dot: #4a4a4a;
+  --orbit-ring: #ffffff;
+  --orbit-shadow: rgba(255, 214, 10, 0.2);
+  --orbit-center-bg: #ffd60a;
+  --orbit-center-text: #000000;
+  --orbit-center-shadow: rgba(255, 214, 10, 0.35);
+  --modal-backdrop: rgba(0, 0, 0, 0.9);
+  --toast-bg: #ffd60a;
+  --toast-text: #000000;
+  --success-bg: #002b14;
+  --success-text: #70ffb0;
+}
+
+html[data-theme="contrast"] .urgent-banner__link,
+html[data-theme="contrast"] .urgent-banner__close {
+  color: #000000;
+  border-color: #000000;
+}
+
+html[data-theme="contrast"] .urgent-dot {
+  background: #000000;
+}
+
+html[data-theme="contrast"] .kiu-pill__dot {
+  background: #000000;
+}
+
+html[data-theme="contrast"] button:focus-visible,
+html[data-theme="contrast"] a:focus-visible,
+html[data-theme="contrast"] input:focus-visible {
+  outline: 3px solid #ffd60a;
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--inv-bg);
+  color: var(--inv-text);
+  border: 2px solid var(--accent);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 0.16s ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
 }
 
 *,
@@ -326,29 +368,31 @@ input:focus-visible {
   display: none;
 }
 
-.theme-icon--moon {
+.theme-icon--editorial {
   display: block;
 }
 
-.theme-icon--sun,
-.theme-icon--brand {
+.theme-icon--brand,
+.theme-icon--contrast {
   display: none;
 }
 
-html[data-theme="dark"] .theme-icon--moon {
-  display: none;
-}
-
-html[data-theme="dark"] .theme-icon--sun {
-  display: block;
-}
-
-html[data-theme="trasciende"] .theme-icon--moon,
-html[data-theme="trasciende"] .theme-icon--sun {
+html[data-theme="trasciende"] .theme-icon--editorial,
+html[data-theme="trasciende"] .theme-icon--contrast {
   display: none;
 }
 
 html[data-theme="trasciende"] .theme-icon--brand {
+  display: block;
+  color: var(--accent);
+}
+
+html[data-theme="contrast"] .theme-icon--editorial,
+html[data-theme="contrast"] .theme-icon--brand {
+  display: none;
+}
+
+html[data-theme="contrast"] .theme-icon--contrast {
   display: block;
   color: var(--accent);
 }

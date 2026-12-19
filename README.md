@@ -25,18 +25,20 @@ trasciende-web/
 │   ├── informes.json           # Informes semestrales (si está vacío [] muestra "Próximamente")
 │   ├── equipo.json             # Coordinación regional, Mesa Directiva y aliados estratégicos
 │   ├── galeria.json            # Catálogo de recuerdos del carrusel en Inicio
-│   ├── plantilla-anuncios-sheets.csv # Plantilla lista para importar en Google Sheets
+│   ├── plantilla-anuncios-sheets.csv # Plantilla de Anuncios para Google Sheets
+│   ├── plantilla-faq-sheets.csv # Plantilla de pestaña FAQ para Google Sheets
+│   ├── plantilla-mesa-sheets.csv # Plantilla de pestaña Mesa Directiva para Google Sheets
 │   └── faq.json                # Preguntas frecuentes
 └── integrations/
     ├── kiu.js                  # URL oficial de la PWA de Kiu y adaptador futuro para su API
-    └── sheets.js               # Conexión opcional a Google Sheets (CSV público) con respaldo local
+    └── sheets.js               # Conexión a Google Sheets (Anuncios, FAQ y Mesa Directiva) con respaldo local
 ```
 
 ---
 
 ## Funcionalidades principales
 
-- **Diseño dual y modo claro/oscuro:** vista compacta interactiva en móvil (`< 900px`), diagrama orbital animado en 3 niveles en escritorio (`>= 900px`) y selector de tema persistido en `localStorage`.
+- **Diseño dual y 3 aspectos visuales:** vista compacta interactiva en móvil (`< 900px`), diagrama orbital animado en 3 niveles en escritorio (`>= 900px`) y selector de tema **Editorial / Trasciende / Alto Contraste** persistido en `localStorage`.
 - **Banner superior dinámico y cuenta regresiva:** el aviso superior toma los eventos con `"urgente": true` y el bloque de Inicio calcula automáticamente los días faltantes al próximo evento con fecha confirmada (`"calendario"`).
 - **Anuncios filtrables y Línea de tiempo:** filtros por campus, iniciativa, generación, buscador sin acentos, vista **Tarjetas / Línea de tiempo** y chip de **Guardados** con contador.
 - **Enlaces compartibles y calendario:** cada evento tiene URL propia (`?evento=<id>#anuncios`), botón para compartir, botón a **Google Calendar** y descarga `.ics`.
@@ -115,13 +117,15 @@ Agrega o edita objetos con `{ "pregunta": "...", "respuesta": "..." }`.
 1. Guarda la imagen optimizada (`.jpg`, `.png` o `.webp`) dentro de `assets/galeria/`.
 2. Agrega una entrada en `data/galeria.json` con `{ "id": "...", "evento": "Nombre del evento", "imagen": "./assets/galeria/archivo.jpg", "alt": "Descripción breve" }`.
 
-### 7. Conectar Google Sheets para editar anuncios sin código (`integrations/sheets.js`)
+### 7. Gestionar contenido desde Google Sheets (`integrations/sheets.js`)
 
-1. **Importa la plantilla:** abre Google Sheets y sube `data/plantilla-anuncios-sheets.csv` (*Archivo → Importar → Subir*).
-2. **Publica la hoja como CSV:** en Google Sheets ve a *Archivo → Compartir → Publicar en la web*, selecciona la pestaña de anuncios, elige formato **Valores separados por comas (.csv)** y copia el enlace.
-3. **Actívalo en el código:** pega ese enlace en `csvUrl` y cambia `enabled: true` dentro de `integrations/sheets.js`.
-   - Usa `mode: "replace"` para que la hoja sea la fuente principal (si la red falla o la hoja está vacía, el portal cae automáticamente a `data/anuncios.json`).
-   - Usa la columna `activo` (`si`/`no`) para ocultar o mostrar un evento sin borrarlo.
+El portal está conectado al documento de Google Sheets configurado en `SHEETS_CONFIG.spreadsheetId` y soporta 3 pestañas dentro del mismo archivo (con respaldo automático a `data/*.json` si alguna pestaña aún no existe o falla la red):
+
+1. **Primera pestaña (Anuncios):** ya activa. Basada en `data/plantilla-anuncios-sheets.csv`. Usa la columna `activo` (`si`/`no`) para mostrar u ocultar eventos.
+2. **Pestaña `FAQ`:** crea una pestaña nueva llamada exactamente **`FAQ`** e importa `data/plantilla-faq-sheets.csv` (`activo,pregunta,respuesta`).
+3. **Pestaña `Mesa Directiva`:** crea una pestaña nueva llamada exactamente **`Mesa Directiva`** e importa `data/plantilla-mesa-sheets.csv` (`activo,cargo,nombre`).
+
+Asegúrate de mantener el documento con acceso de lectura (*Cualquier persona con el enlace puede ver*).
 
 ---
 

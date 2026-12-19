@@ -1,13 +1,36 @@
 import { KIU_CONFIG, fetchKiuActivities } from "./integrations/kiu.js";
-import { SHEETS_CONFIG, fetchSheetsAnuncios } from "./integrations/sheets.js";
+import {
+  SHEETS_CONFIG,
+  fetchSheetsAnuncios,
+  fetchSheetsFaq,
+  fetchSheetsMesaDirectiva
+} from "./integrations/sheets.js";
 
 const VALID_TABS = new Set(["inicio", "anuncios", "ecosistema", "informes", "equipo", "faq"]);
-const THEMES = ["light", "dark", "trasciende"];
+const THEMES = ["editorial", "trasciende", "contrast"];
 const THEME_META = {
-  light: { label: "Claro", nextLabel: "Cambiar a modo oscuro", color: "#111216" },
-  dark: { label: "Oscuro", nextLabel: "Cambiar a modo Trasciende", color: "#0b0c10" },
-  trasciende: { label: "Trasciende", nextLabel: "Cambiar a modo claro", color: "#0c0919" }
+  editorial: {
+    label: "Editorial",
+    nextLabel: "Cambiar a modo Trasciende",
+    color: "#faf7f2"
+  },
+  trasciende: {
+    label: "Trasciende",
+    nextLabel: "Cambiar a modo Alto Contraste",
+    color: "#0c0919"
+  },
+  contrast: {
+    label: "Alto Contraste",
+    nextLabel: "Cambiar a modo Editorial",
+    color: "#000000"
+  }
 };
+
+function normalizeTheme(raw) {
+  if (raw === "light") return "editorial";
+  if (raw === "dark") return "trasciende";
+  return THEMES.includes(raw) ? raw : "editorial";
+}
 
 let highlightTimer = null;
 let lastModalTrigger = null;
@@ -76,7 +99,7 @@ const state = {
 };
 
 function applyTheme(theme) {
-  const normalized = THEMES.includes(theme) ? theme : "light";
+  const normalized = normalizeTheme(theme);
   document.documentElement.dataset.theme = normalized;
   try {
     localStorage.setItem("trasciende_theme", normalized);
@@ -102,12 +125,12 @@ function applyTheme(theme) {
 
 function initTheme() {
   let initial = document.documentElement.dataset.theme;
-  if (!THEMES.includes(initial)) {
+  if (!initial || !THEMES.includes(normalizeTheme(initial))) {
     try {
       initial = localStorage.getItem("trasciende_theme");
     } catch (e) {}
   }
-  applyTheme(THEMES.includes(initial) ? initial : "light");
+  applyTheme(normalizeTheme(initial));
 }
 
 function updateUrgentBannerContent() {
@@ -192,18 +215,31 @@ async function loadJSON(path) {
 async function init() {
   initTheme();
   try {
-    const [anuncios, ecosistema, episodios, informes, equipoData, faq, galeria, sheetsResult, kiuExtras] =
-      await Promise.all([
-        loadJSON("./data/anuncios.json"),
-        loadJSON("./data/ecosistema.json"),
-        loadJSON("./data/episodios.json"),
-        loadJSON("./data/informes.json"),
-        loadJSON("./data/equipo.json"),
-        loadJSON("./data/faq.json"),
-        loadJSON("./data/galeria.json").catch(() => []),
-        fetchSheetsAnuncios(),
-        fetchKiuActivities()
-      ]);
+    const [
+      anuncios,
+      ecosistema,
+      episodios,
+      informes,
+      equipoData,
+      faq,
+      galeria,
+      sheetsResult,
+      sheetsFaqResult,
+      sheetsMesaResult,
+      kiuExtras
+    ] = await Promise.all([
+      loadJSON("./data/anuncios.json"),
+      loadJSON("./data/ecosistema.json"),
+      loadJSON("./data/episodios.json"),
+      loadJSON("./data/informes.json"),
+      loadJSON("./data/equipo.json"),
+      loadJSON("./data/faq.json"),
+      loadJSON("./data/galeria.json").catch(() => []),
+      fetchSheetsAnuncios(),
+      fetchSheetsFaq(),
+      fetchSheetsMesaDirectiva(),
+      fetchKiuActivities()
+    ]);
 
     let baseAnuncios = anuncios;
     if (sheetsResult && sheetsResult.source === "sheets" && sheetsResult.items.length) {
@@ -216,12 +252,32 @@ async function init() {
       }
     }
 
+    const nextEquipoData = {
+      ...equipoData,
+      equipo: Array.isArray(equipoData.equipo)
+        ? equipoData.equipo.map((card) => {
+            if (
+              sheetsMesaResult &&
+              sheetsMesaResult.source === "sheets" &&
+              sheetsMesaResult.items.length &&
+              String(card.nombre || "").toLowerCase().includes("mesa directiva")
+            ) {
+              return { ...card, miembros: sheetsMesaResult.items };
+            }
+            return card;
+          })
+        : []
+    };
+
     state.anuncios = [...kiuExtras, ...baseAnuncios];
     state.ecosistema = ecosistema;
     state.episodios = episodios;
     state.informes = informes;
-    state.equipoData = equipoData;
-    state.faq = faq;
+    state.equipoData = nextEquipoData;
+    state.faq =
+      sheetsFaqResult && sheetsFaqResult.source === "sheets" && sheetsFaqResult.items.length
+        ? sheetsFaqResult.items
+        : faq;
     state.galeria = Array.isArray(galeria) ? galeria : [];
 
     syncSavedIds();
@@ -248,6 +304,12 @@ async function init() {
     applyRouteFromLocation();
     window.addEventListener("popstate", applyRouteFromLocation);
     window.addEventListener("hashchange", applyRouteFromLocation);
+    window.addEventListener("offline", () => {
+      showToast("Sin conexión · mostrando contenido guardado");
+    });
+    window.addEventListener("online", () => {
+      showToast("Conexión restablecida");
+    });
   } catch (err) {
     console.error(err);
     document.querySelector(".main-shell").innerHTML = `
@@ -293,7 +355,9 @@ function switchTab(tabName, { updateUrl = true, scroll = true } = {}) {
     panel.classList.toggle("is-active", panel.id === `tab-${safeTab}`);
   });
   document.querySelectorAll(".nav-tab").forEach((btn) => {
-    btn.classList.toggle("is-active", btn.dataset.tab === safeTab);
+    const isActive = btn.dataset.tab === safeTab;
+    btn.classList.toggle("is-active", isActive);
+    btn.setAttribute("aria-selected", String(isActive));
   });
 
   if (updateUrl) {
@@ -2313,7 +2377,7 @@ function bindGlobalEvents() {
     }
 
     if (e.target.closest("#theme-toggle")) {
-      const current = document.documentElement.dataset.theme || "light";
+      const current = normalizeTheme(document.documentElement.dataset.theme);
       const next = THEMES[(THEMES.indexOf(current) + 1) % THEMES.length];
       applyTheme(next);
       showToast(`Aspecto: ${THEME_META[next].label}`);
@@ -2663,7 +2727,38 @@ function bindGlobalEvents() {
     });
   }
 
+  const trapFocus = (e, container) => {
+    const focusables = Array.from(
+      container.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
+    ).filter((el) => el.offsetParent !== null);
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Tab") {
+      const searchBackdrop = document.getElementById("search-backdrop");
+      if (searchBackdrop && !searchBackdrop.hidden) {
+        trapFocus(e, searchBackdrop);
+        return;
+      }
+      const modalBackdrop = document.getElementById("modal-backdrop");
+      if (modalBackdrop && !modalBackdrop.hidden) {
+        trapFocus(e, modalBackdrop);
+        return;
+      }
+    }
+
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
       const searchBackdrop = document.getElementById("search-backdrop");

@@ -1,20 +1,33 @@
 /**
- * Integración opcional con Google Sheets (gestión sin tocar código)
- * ----------------------------------------------------------------
- * 1. Importa data/plantilla-anuncios-sheets.csv en una hoja de Google Sheets.
- * 2. Archivo -> Compartir -> Publicar en la web -> selecciona la hoja -> formato CSV.
- * 3. Pega la URL publicada en `csvUrl` y cambia `enabled` a `true`.
+ * Integración con Google Sheets (gestión sin tocar código)
+ * --------------------------------------------------------
+ * Usa un mismo documento de Google Sheets con pestañas:
+ *   - Primera pestaña (o la que definas en `tabs.anuncios`): Anuncios
+ *   - Pestaña "FAQ": Preguntas frecuentes (activo, pregunta, respuesta)
+ *   - Pestaña "Mesa Directiva": Puestos (activo, cargo, nombre)
  *
- * Si `enabled` es `false` o si falla la conexión, el portal usa data/anuncios.json
- * como respaldo automático sin mostrar errores al usuario.
+ * Si una pestaña aún no existe en el documento o falla la red,
+ * el portal mantiene automáticamente los respaldos locales en data/*.json.
  */
 
 export const SHEETS_CONFIG = {
   enabled: true,
-  csvUrl: "https://docs.google.com/spreadsheets/d/1F5rl5fIU1ZTbYiPyhktW2GVQYiKmKHDZLvluGa_bSQ4/gviz/tq?tqx=out:csv",
+  spreadsheetId: "1F5rl5fIU1ZTbYiPyhktW2GVQYiKmKHDZLvluGa_bSQ4",
+  tabs: {
+    anuncios: "",
+    faq: "FAQ",
+    mesaDirectiva: "Mesa Directiva"
+  },
   mode: "replace", // "replace" usa la hoja en lugar de anuncios.json; "merge" combina ambos por id
   timeoutMs: 6000
 };
+
+function buildCsvUrl(tabName = "") {
+  if (!SHEETS_CONFIG.spreadsheetId) return "";
+  const base = `https://docs.google.com/spreadsheets/d/${SHEETS_CONFIG.spreadsheetId}/gviz/tq?tqx=out:csv`;
+  const cleanTab = String(tabName || "").trim();
+  return cleanTab ? `${base}&sheet=${encodeURIComponent(cleanTab)}` : base;
+}
 
 function normalizeHeader(value) {
   return String(value || "")
@@ -91,6 +104,49 @@ export function parseCsv(text) {
   }
 
   return rows.filter((r) => r.some((cell) => String(cell || "").trim() !== ""));
+}
+
+async function fetchSheetRows(tabName = "") {
+  const url = buildCsvUrl(tabName);
+  if (!SHEETS_CONFIG.enabled || !url) {
+    return { source: "local", headers: [], rows: [] };
+  }
+
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = controller
+    ? setTimeout(() => controller.abort(), SHEETS_CONFIG.timeoutMs || 6000)
+    : null;
+
+  try {
+    const response = await fetch(url, {
+      cache: "no-store",
+      signal: controller ? controller.signal : undefined
+    });
+    if (!response.ok) {
+      throw new Error(`Error Google Sheets HTTP ${response.status}`);
+    }
+    const text = await response.text();
+    const parsed = parseCsv(text);
+    if (parsed.length < 2) {
+      return { source: "fallback", headers: [], rows: [] };
+    }
+
+    const headers = parsed[0].map(normalizeHeader);
+    const rows = parsed.slice(1).map((cells) => {
+      const obj = {};
+      headers.forEach((h, colIdx) => {
+        if (h) obj[h] = cells[colIdx] ?? "";
+      });
+      return obj;
+    });
+
+    return { source: "sheets", headers, rows };
+  } catch (error) {
+    console.warn(`[Sheets Integration] Respaldo local (${tabName || "Anuncios"}):`, error);
+    return { source: "fallback", headers: [], rows: [] };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 function splitCampus(raw) {
@@ -172,54 +228,65 @@ function mapRowToAnuncio(obj, idx) {
 }
 
 /**
- * Descarga anuncios desde una hoja pública de Google Sheets (CSV).
- * Nunca lanza excepción para que el portal caiga siempre a data/anuncios.json si algo falla.
+ * Descarga anuncios desde la pestaña principal del Google Sheet.
  */
 export async function fetchSheetsAnuncios() {
-  if (!SHEETS_CONFIG.enabled || !SHEETS_CONFIG.csvUrl) {
-    return { source: "local", items: [] };
-  }
-
-  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-  const timer = controller
-    ? setTimeout(() => controller.abort(), SHEETS_CONFIG.timeoutMs || 6000)
-    : null;
-
-  try {
-    const response = await fetch(SHEETS_CONFIG.csvUrl, {
-      cache: "no-store",
-      signal: controller ? controller.signal : undefined
-    });
-    if (!response.ok) {
-      throw new Error(`Error Google Sheets HTTP ${response.status}`);
-    }
-    const text = await response.text();
-    const rows = parseCsv(text);
-    if (rows.length < 2) {
-      return { source: "fallback", items: [] };
-    }
-
-    const headers = rows[0].map(normalizeHeader);
-    const items = rows
-      .slice(1)
-      .map((cells, idx) => {
-        const obj = {};
-        headers.forEach((h, colIdx) => {
-          if (h) obj[h] = cells[colIdx] ?? "";
-        });
-        return mapRowToAnuncio(obj, idx);
-      })
-      .filter(Boolean);
-
-    if (!items.length) {
-      return { source: "fallback", items: [] };
-    }
-
-    return { source: "sheets", items };
-  } catch (error) {
-    console.warn("[Sheets Integration] Usando respaldo local data/anuncios.json:", error);
+  const result = await fetchSheetRows(SHEETS_CONFIG.tabs.anuncios);
+  if (result.source !== "sheets" || !result.headers.includes("titulo")) {
     return { source: "fallback", items: [] };
-  } finally {
-    if (timer) clearTimeout(timer);
   }
+
+  const items = result.rows.map((obj, idx) => mapRowToAnuncio(obj, idx)).filter(Boolean);
+  return items.length ? { source: "sheets", items } : { source: "fallback", items: [] };
+}
+
+/**
+ * Descarga preguntas frecuentes desde la pestaña "FAQ" del Google Sheet.
+ * Valida que existan encabezados "pregunta" y "respuesta" para no mezclar pestañas
+ * si la hoja aún no ha creado esa pestaña.
+ */
+export async function fetchSheetsFaq() {
+  const result = await fetchSheetRows(SHEETS_CONFIG.tabs.faq);
+  if (
+    result.source !== "sheets" ||
+    !result.headers.includes("pregunta") ||
+    !result.headers.includes("respuesta")
+  ) {
+    return { source: "fallback", items: [] };
+  }
+
+  const items = result.rows
+    .filter((obj) => parseBool(obj.activo, true))
+    .map((obj) => ({
+      pregunta: (obj.pregunta || "").trim(),
+      respuesta: (obj.respuesta || "").trim()
+    }))
+    .filter((item) => item.pregunta && item.respuesta);
+
+  return items.length ? { source: "sheets", items } : { source: "fallback", items: [] };
+}
+
+/**
+ * Descarga integrantes de la Mesa Directiva desde la pestaña "Mesa Directiva".
+ * Valida que existan encabezados "cargo" y "nombre".
+ */
+export async function fetchSheetsMesaDirectiva() {
+  const result = await fetchSheetRows(SHEETS_CONFIG.tabs.mesaDirectiva);
+  if (
+    result.source !== "sheets" ||
+    !result.headers.includes("cargo") ||
+    !result.headers.includes("nombre")
+  ) {
+    return { source: "fallback", items: [] };
+  }
+
+  const items = result.rows
+    .filter((obj) => parseBool(obj.activo, true))
+    .map((obj) => ({
+      cargo: (obj.cargo || "").trim(),
+      nombre: (obj.nombre || "").trim()
+    }))
+    .filter((item) => item.cargo && item.nombre);
+
+  return items.length ? { source: "sheets", items } : { source: "fallback", items: [] };
 }

@@ -1,10 +1,16 @@
-const CACHE_NAME = "trasciende-v1";
+const CACHE_NAME = "trasciende-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
   "./integrations/kiu.js",
+  "./integrations/sheets.js",
+  "./data/anuncios.json",
+  "./data/ecosistema.json",
+  "./data/equipo.json",
+  "./data/faq.json",
+  "./data/galeria.json",
   "./favicon.svg",
   "./manifest.webmanifest",
   "./assets/icons/icon-192.png",
@@ -43,8 +49,12 @@ self.addEventListener("fetch", (event) => {
 
   const isStaticAsset =
     url.pathname.startsWith("/assets/icons/") ||
+    url.pathname.startsWith("/assets/galeria/") ||
     url.pathname.endsWith(".svg") ||
-    url.pathname.endsWith(".png");
+    url.pathname.endsWith(".png") ||
+    url.pathname.endsWith(".jpg") ||
+    url.pathname.endsWith(".jpeg") ||
+    url.pathname.endsWith(".webp");
 
   if (isStaticAsset) {
     event.respondWith(

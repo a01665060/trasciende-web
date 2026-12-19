@@ -8,10 +8,12 @@
     name="description"
     content="Portal central del Ecosistema Trasciende en el Tecnológico de Monterrey (CCM, Santa Fe y CEM). Consulta eventos, convocatorias, informes y las 7 iniciativas."
   />
-  <meta name="theme-color" content="#111216" />
+  <meta name="theme-color" content="#faf7f2" />
+  <link rel="preload" href="./styles.css" as="style" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Trasciende" />
@@ -41,8 +43,12 @@
     (function () {
       try {
         var saved = localStorage.getItem("trasciende_theme");
-        if (saved === "dark" || saved === "light" || saved === "trasciende") {
+        if (saved === "light") saved = "editorial";
+        if (saved === "dark") saved = "trasciende";
+        if (saved === "editorial" || saved === "trasciende" || saved === "contrast") {
           document.documentElement.dataset.theme = saved;
+        } else {
+          document.documentElement.dataset.theme = "editorial";
         }
       } catch (e) {}
     })();
@@ -50,6 +56,7 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
   <!-- Aviso superior cerrable -->
   <div id="urgent-banner" class="urgent-banner" role="region" aria-label="Aviso destacado" hidden>
     <div class="urgent-banner__inner">
@@ -87,13 +94,13 @@
       </a>
 
       <!-- Navegación escritorio (>= 900px) -->
-      <nav class="desktop-nav" aria-label="Navegación principal">
-        <button type="button" class="nav-tab is-active" data-tab="inicio">Inicio</button>
-        <button type="button" class="nav-tab" data-tab="anuncios">Anuncios <span class="tab-badge" id="badge-desktop">0</span></button>
-        <button type="button" class="nav-tab" data-tab="ecosistema">Ecosistema</button>
-        <button type="button" class="nav-tab" data-tab="informes">Informes</button>
-        <button type="button" class="nav-tab" data-tab="equipo">Equipo y Aliados</button>
-        <button type="button" class="nav-tab" data-tab="faq">FAQ</button>
+      <nav class="desktop-nav" role="tablist" aria-label="Navegación principal">
+        <button type="button" class="nav-tab is-active" role="tab" aria-selected="true" data-tab="inicio">Inicio</button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="anuncios">Anuncios <span class="tab-badge" id="badge-desktop">0</span></button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="ecosistema">Ecosistema</button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="informes">Informes</button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="equipo">Equipo y Aliados</button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="faq">FAQ</button>
       </nav>
 
       <div class="header-actions">
@@ -116,19 +123,20 @@
           id="theme-toggle"
           class="theme-toggle"
           aria-label="Cambiar aspecto visual"
-          title="Cambiar aspecto: Claro, Oscuro o Trasciende"
+          title="Cambiar aspecto: Editorial, Trasciende o Alto Contraste"
         >
-          <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-          <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          <svg class="theme-icon theme-icon--editorial" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
           </svg>
           <svg class="theme-icon theme-icon--brand" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3z"></path>
           </svg>
-          <span class="theme-toggle__label">Oscuro</span>
+          <svg class="theme-icon theme-icon--contrast" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path>
+          </svg>
+          <span class="theme-toggle__label">Trasciende</span>
         </button>
         <button type="button" id="open-kiu-btn" class="kiu-pill">
           <span class="kiu-pill__dot" aria-hidden="true"></span>
@@ -138,19 +146,19 @@
     </div>
 
     <!-- Barra de pestañas móvil (< 900px) fija y deslizable -->
-    <nav class="mobile-tabs" aria-label="Pestañas móvil">
-      <button type="button" class="nav-tab is-active" data-tab="inicio">Inicio</button>
-      <button type="button" class="nav-tab" data-tab="anuncios">Anuncios <span class="tab-badge" id="badge-mobile">0</span></button>
-      <button type="button" class="nav-tab" data-tab="ecosistema">Ecosistema</button>
-      <button type="button" class="nav-tab" data-tab="informes">Informes</button>
-      <button type="button" class="nav-tab" data-tab="equipo">Equipo y Aliados</button>
-      <button type="button" class="nav-tab" data-tab="faq">FAQ</button>
+    <nav class="mobile-tabs" role="tablist" aria-label="Pestañas móvil">
+      <button type="button" class="nav-tab is-active" role="tab" aria-selected="true" data-tab="inicio">Inicio</button>
+      <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="anuncios">Anuncios <span class="tab-badge" id="badge-mobile">0</span></button>
+      <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="ecosistema">Ecosistema</button>
+      <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="informes">Informes</button>
+      <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="equipo">Equipo y Aliados</button>
+      <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="faq">FAQ</button>
     </nav>
   </header>
 
-  <main class="main-shell">
+  <main id="main-content" class="main-shell" tabindex="-1">
     <!-- ==================== PESTAÑA 1: INICIO ==================== -->
-    <section id="tab-inicio" class="tab-panel is-active" aria-labelledby="hero-title">
+    <section id="tab-inicio" class="tab-panel is-active" role="tabpanel" aria-labelledby="hero-title">
       <div class="hero">
         <div class="hero__content">
           <div class="eyebrow">Tecnológico de Monterrey · CCM · Santa Fe · CEM</div>
@@ -353,7 +361,7 @@
     </section>
 
     <!-- ==================== PESTAÑA 2: ANUNCIOS ==================== -->
-    <section id="tab-anuncios" class="tab-panel" aria-labelledby="anuncios-title">
+    <section id="tab-anuncios" class="tab-panel" role="tabpanel" aria-labelledby="anuncios-title">
       <div class="section-head">
         <div>
           <span class="eyebrow">Agenda y Comunicación</span>
@@ -433,7 +441,7 @@
     </section>
 
     <!-- ==================== PESTAÑA 3: ECOSISTEMA ==================== -->
-    <section id="tab-ecosistema" class="tab-panel" aria-labelledby="ecosistema-title">
+    <section id="tab-ecosistema" class="tab-panel" role="tabpanel" aria-labelledby="ecosistema-title">
       <div class="section-head">
         <div>
           <span class="eyebrow">Arquitectura de Comunidad</span>
@@ -446,7 +454,7 @@
     </section>
 
     <!-- ==================== PESTAÑA 4: INFORMES ==================== -->
-    <section id="tab-informes" class="tab-panel" aria-labelledby="informes-title">
+    <section id="tab-informes" class="tab-panel" role="tabpanel" aria-labelledby="informes-title">
       <div class="section-head">
         <div>
           <span class="eyebrow">Transparencia e Impacto</span>
@@ -461,7 +469,7 @@
     </section>
 
     <!-- ==================== PESTAÑA 5: EQUIPO Y ALIADOS ==================== -->
-    <section id="tab-equipo" class="tab-panel" aria-labelledby="equipo-title">
+    <section id="tab-equipo" class="tab-panel" role="tabpanel" aria-labelledby="equipo-title">
       <div class="section-head">
         <div>
           <span class="eyebrow">Personas y Red</span>
@@ -479,7 +487,7 @@
     </section>
 
     <!-- ==================== PESTAÑA 6: FAQ ==================== -->
-    <section id="tab-faq" class="tab-panel" aria-labelledby="faq-title">
+    <section id="tab-faq" class="tab-panel" role="tabpanel" aria-labelledby="faq-title">
       <div class="section-head">
         <div>
           <span class="eyebrow">Centro de Ayuda</span>
