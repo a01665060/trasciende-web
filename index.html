@@ -41,7 +41,7 @@
     (function () {
       try {
         var saved = localStorage.getItem("trasciende_theme");
-        if (saved === "dark" || saved === "light") {
+        if (saved === "dark" || saved === "light" || saved === "trasciende") {
           document.documentElement.dataset.theme = saved;
         }
       } catch (e) {}
@@ -99,11 +99,24 @@
       <div class="header-actions">
         <button
           type="button"
+          id="open-search-btn"
+          class="search-trigger"
+          aria-label="Buscar en todo el portal (Ctrl+K)"
+          title="Buscar en todo el portal (Ctrl+K)"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.35" y2="16.35"></line>
+          </svg>
+          <span class="search-trigger__label">Buscar</span>
+          <kbd class="search-trigger__kbd">Ctrl K</kbd>
+        </button>
+        <button
+          type="button"
           id="theme-toggle"
           class="theme-toggle"
-          aria-label="Cambiar a modo oscuro"
-          aria-pressed="false"
-          title="Cambiar entre modo claro y oscuro"
+          aria-label="Cambiar aspecto visual"
+          title="Cambiar aspecto: Claro, Oscuro o Trasciende"
         >
           <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -111,6 +124,9 @@
           <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4"></circle>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="theme-icon theme-icon--brand" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3z"></path>
           </svg>
           <span class="theme-toggle__label">Oscuro</span>
         </button>
@@ -261,6 +277,46 @@
               <span aria-hidden="true">&rarr;</span>
             </button>
           </div>
+        </div>
+      </div>
+
+      <!-- Guía rápida para estudiantes nuevos -->
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">¿Nuevo en Trasciende?</span>
+            <h2>¿Qué iniciativa es para ti?</h2>
+            <p class="section-sub">Responde tres filtros rápidos y te sugerimos por dónde empezar.</p>
+          </div>
+        </div>
+        <div class="discovery-card">
+          <div class="discovery-steps">
+            <div class="discovery-group">
+              <span class="filter-label">1. Tu campus</span>
+              <div class="chip-rail" id="discovery-campus">
+                <button type="button" class="chip is-active" data-disc-campus="CCM">CCM</button>
+                <button type="button" class="chip" data-disc-campus="Santa Fe">Santa Fe</button>
+                <button type="button" class="chip" data-disc-campus="CEM">CEM</button>
+              </div>
+            </div>
+            <div class="discovery-group">
+              <span class="filter-label">2. Tu situación actual</span>
+              <div class="chip-rail" id="discovery-status">
+                <button type="button" class="chip is-active" data-disc-status="nuevo">Aún no estoy en el programa</button>
+                <button type="button" class="chip" data-disc-status="miembro">Ya soy parte del Programa</button>
+              </div>
+            </div>
+            <div class="discovery-group">
+              <span class="filter-label">3. ¿Qué te interesa más?</span>
+              <div class="chip-rail" id="discovery-interest">
+                <button type="button" class="chip is-active" data-disc-interest="comunidad">Comunidad y eventos</button>
+                <button type="button" class="chip" data-disc-interest="medios">Comunicación y medios</button>
+                <button type="button" class="chip" data-disc-interest="deporte">Deporte</button>
+                <button type="button" class="chip" data-disc-interest="academico">Retos académicos</button>
+              </div>
+            </div>
+          </div>
+          <div id="discovery-result" class="discovery-result" aria-live="polite"></div>
         </div>
       </div>
 
@@ -464,6 +520,33 @@
       <h2 id="modal-title" class="modal-title"></h2>
       <div id="modal-body" class="modal-body"></div>
       <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Buscador global (Ctrl+K) -->
+  <div id="search-backdrop" class="search-backdrop" hidden>
+    <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Buscador global">
+      <div class="search-dialog__head">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.35" y2="16.35"></line>
+        </svg>
+        <input
+          type="search"
+          id="global-search-input"
+          class="search-dialog__input"
+          placeholder="Buscar eventos, iniciativas, FAQ, equipo o recuerdos..."
+          autocomplete="off"
+          aria-label="Buscar en todo el portal"
+        />
+        <button type="button" id="search-close-btn" class="search-dialog__close" aria-label="Cerrar buscador">Esc</button>
+      </div>
+      <div id="global-search-results" class="search-dialog__results" role="listbox" aria-label="Resultados de búsqueda"></div>
+      <div class="search-dialog__foot">
+        <span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> navegar</span>
+        <span><kbd>Enter</kbd> abrir</span>
+        <span><kbd>Esc</kbd> cerrar</span>
+      </div>
     </div>
   </div>
 

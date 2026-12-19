@@ -25,9 +25,11 @@ trasciende-web/
 │   ├── informes.json           # Informes semestrales (si está vacío [] muestra "Próximamente")
 │   ├── equipo.json             # Coordinación regional, Mesa Directiva y aliados estratégicos
 │   ├── galeria.json            # Catálogo de recuerdos del carrusel en Inicio
+│   ├── plantilla-anuncios-sheets.csv # Plantilla lista para importar en Google Sheets
 │   └── faq.json                # Preguntas frecuentes
 └── integrations/
-    └── kiu.js                  # URL oficial de la PWA de Kiu y adaptador futuro para su API
+    ├── kiu.js                  # URL oficial de la PWA de Kiu y adaptador futuro para su API
+    └── sheets.js               # Conexión opcional a Google Sheets (CSV público) con respaldo local
 ```
 
 ---
@@ -112,6 +114,14 @@ Agrega o edita objetos con `{ "pregunta": "...", "respuesta": "..." }`.
 
 1. Guarda la imagen optimizada (`.jpg`, `.png` o `.webp`) dentro de `assets/galeria/`.
 2. Agrega una entrada en `data/galeria.json` con `{ "id": "...", "evento": "Nombre del evento", "imagen": "./assets/galeria/archivo.jpg", "alt": "Descripción breve" }`.
+
+### 7. Conectar Google Sheets para editar anuncios sin código (`integrations/sheets.js`)
+
+1. **Importa la plantilla:** abre Google Sheets y sube `data/plantilla-anuncios-sheets.csv` (*Archivo → Importar → Subir*).
+2. **Publica la hoja como CSV:** en Google Sheets ve a *Archivo → Compartir → Publicar en la web*, selecciona la pestaña de anuncios, elige formato **Valores separados por comas (.csv)** y copia el enlace.
+3. **Actívalo en el código:** pega ese enlace en `csvUrl` y cambia `enabled: true` dentro de `integrations/sheets.js`.
+   - Usa `mode: "replace"` para que la hoja sea la fuente principal (si la red falla o la hoja está vacía, el portal cae automáticamente a `data/anuncios.json`).
+   - Usa la columna `activo` (`si`/`no`) para ocultar o mostrar un evento sin borrarlo.
 
 ---
 

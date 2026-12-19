@@ -1,6 +1,13 @@
 import { KIU_CONFIG, fetchKiuActivities } from "./integrations/kiu.js";
+import { SHEETS_CONFIG, fetchSheetsAnuncios } from "./integrations/sheets.js";
 
 const VALID_TABS = new Set(["inicio", "anuncios", "ecosistema", "informes", "equipo", "faq"]);
+const THEMES = ["light", "dark", "trasciende"];
+const THEME_META = {
+  light: { label: "Claro", nextLabel: "Cambiar a modo oscuro", color: "#111216" },
+  dark: { label: "Oscuro", nextLabel: "Cambiar a modo Trasciende", color: "#0b0c10" },
+  trasciende: { label: "Trasciende", nextLabel: "Cambiar a modo claro", color: "#0c0919" }
+};
 
 let highlightTimer = null;
 let lastModalTrigger = null;
@@ -44,6 +51,16 @@ const state = {
   faq: [],
   galeria: [],
   lightboxIndex: null,
+  galleryVisibleCount: 1,
+  discovery: {
+    campus: "CCM",
+    status: "nuevo",
+    interest: "comunidad"
+  },
+  globalSearch: {
+    results: [],
+    selectedIndex: 0
+  },
   player: {
     index: 0,
     playing: false,
@@ -59,32 +76,38 @@ const state = {
 };
 
 function applyTheme(theme) {
-  const normalized = theme === "dark" ? "dark" : "light";
+  const normalized = THEMES.includes(theme) ? theme : "light";
   document.documentElement.dataset.theme = normalized;
   try {
     localStorage.setItem("trasciende_theme", normalized);
   } catch (e) {}
 
+  const meta = THEME_META[normalized];
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute("content", meta.color);
+  }
+
   const toggle = document.getElementById("theme-toggle");
   if (toggle) {
-    const isDark = normalized === "dark";
-    toggle.setAttribute("aria-pressed", String(isDark));
-    toggle.setAttribute("aria-label", isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
+    toggle.setAttribute("aria-label", meta.nextLabel);
+    toggle.setAttribute("title", `Aspecto actual: ${meta.label} · Click para cambiar`);
     const label = toggle.querySelector(".theme-toggle__label");
     if (label) {
-      label.textContent = isDark ? "Claro" : "Oscuro";
+      const nextTheme = THEMES[(THEMES.indexOf(normalized) + 1) % THEMES.length];
+      label.textContent = THEME_META[nextTheme].label;
     }
   }
 }
 
 function initTheme() {
   let initial = document.documentElement.dataset.theme;
-  if (initial !== "dark" && initial !== "light") {
+  if (!THEMES.includes(initial)) {
     try {
       initial = localStorage.getItem("trasciende_theme");
     } catch (e) {}
   }
-  applyTheme(initial === "dark" ? "dark" : "light");
+  applyTheme(THEMES.includes(initial) ? initial : "light");
 }
 
 function updateUrgentBannerContent() {
@@ -169,7 +192,7 @@ async function loadJSON(path) {
 async function init() {
   initTheme();
   try {
-    const [anuncios, ecosistema, episodios, informes, equipoData, faq, galeria, kiuExtras] =
+    const [anuncios, ecosistema, episodios, informes, equipoData, faq, galeria, sheetsResult, kiuExtras] =
       await Promise.all([
         loadJSON("./data/anuncios.json"),
         loadJSON("./data/ecosistema.json"),
@@ -178,10 +201,22 @@ async function init() {
         loadJSON("./data/equipo.json"),
         loadJSON("./data/faq.json"),
         loadJSON("./data/galeria.json").catch(() => []),
+        fetchSheetsAnuncios(),
         fetchKiuActivities()
       ]);
 
-    state.anuncios = [...kiuExtras, ...anuncios];
+    let baseAnuncios = anuncios;
+    if (sheetsResult && sheetsResult.source === "sheets" && sheetsResult.items.length) {
+      if (SHEETS_CONFIG.mode === "merge") {
+        const merged = new Map(anuncios.map((item) => [item.id, item]));
+        sheetsResult.items.forEach((item) => merged.set(item.id, item));
+        baseAnuncios = Array.from(merged.values());
+      } else {
+        baseAnuncios = sheetsResult.items;
+      }
+    }
+
+    state.anuncios = [...kiuExtras, ...baseAnuncios];
     state.ecosistema = ecosistema;
     state.episodios = episodios;
     state.informes = informes;
@@ -198,6 +233,7 @@ async function init() {
     renderGeneracionFilters();
     renderInformesFilters();
     renderFeatured();
+    renderDiscovery();
     renderGaleria();
     renderAnuncios();
     renderEcosistema();
@@ -878,36 +914,192 @@ function renderFeatured() {
   container.innerHTML = featured.map(createAnuncioCard).join("");
 }
 
+function getEcoById(id) {
+  return state.ecosistema.find((item) => item.id === id) || null;
+}
+
+function buildDiscoveryRecommendations() {
+  const { campus, status, interest } = state.discovery;
+  const recs = [];
+  const addRec = (id, why) => {
+    if (recs.some((r) => r.eco && r.eco.id === id)) return;
+    const eco = getEcoById(id);
+    if (eco) recs.push({ eco, why });
+  };
+
+  if (interest === "comunidad") {
+    if (campus === "CCM") {
+      addRec("grupo-estudiantil", "Abierto a toda la comunidad en CCM, sin requisitos previos");
+    }
+    if (status === "miembro") {
+      addRec("kiu", "Consulta actividades del Programa y acumula puntos");
+      addRec("programa-trasciende", "Aprovecha encuentros regionales y experiencias de integración");
+    } else {
+      addRec("programa-trasciende", "Ingreso por invitación y postulación para actividades formativas");
+      addRec("adn-trasciende", "Conoce historias reales de la comunidad en el programa de radio");
+    }
+  } else if (interest === "medios") {
+    addRec("adn-trasciende", "Abierto a todo público para escuchar e inspirarte con invitados");
+    addRec("voces-trasciende", "Embajadores oficiales que difunden y representan el ecosistema");
+    if (campus === "CCM") {
+      addRec("grupo-estudiantil", "Organiza campañas, foros y eventos en Campus CCM");
+    } else {
+      addRec("programa-trasciende", "Base regional para postularte y participar en proyectos");
+    }
+  } else if (interest === "deporte") {
+    addRec("equipos-futbol", "Abierto mediante registro por torneo interno");
+    if (campus === "CCM") {
+      addRec("grupo-estudiantil", "Ideal para sumarte a la porra y eventos comunitarios en CCM");
+    }
+    if (status === "miembro") {
+      addRec("kiu", "Sigue las fechas y actividades oficiales del Programa");
+    } else {
+      addRec("programa-trasciende", "Conecta con estudiantes de los 3 campus de la Región CDMX");
+    }
+  } else if (interest === "academico") {
+    if (status === "miembro") {
+      addRec("kiu", "Revisa conferencias, talleres y puntos del Programa Trasciende");
+      addRec("programa-trasciende", "Intercambios, liderazgo y formación integral");
+    } else {
+      addRec("programa-trasciende", "Acceso por invitación y postulación para todas las carreras");
+    }
+    addRec("catalyst", "Solo por invitación · enfocado en carreras de Ingeniería");
+  }
+
+  return recs.slice(0, 3);
+}
+
+function renderDiscovery() {
+  const container = document.getElementById("discovery-result");
+  if (!container || !state.ecosistema.length) return;
+
+  const { campus, status } = state.discovery;
+  const recs = buildDiscoveryRecommendations();
+  const statusNote =
+    campus !== "CCM" && status === "nuevo"
+      ? `Nota: El Grupo Estudiantil opera exclusivamente en CCM; en ${campus} puedes seguir los eventos regionales del Programa.`
+      : campus === "CCM"
+      ? "Mostrando rutas recomendadas para Campus Ciudad de México (CCM)."
+      : `Mostrando rutas recomendadas para Campus ${campus}.`;
+
+  container.innerHTML = `
+    <div class="discovery-result__head">
+      <div>
+        <div class="discovery-result__title">Te recomendamos empezar por aquí</div>
+        <small style="color: var(--text-muted);">${escapeHtml(statusNote)}</small>
+      </div>
+      <button type="button" class="btn-sm" data-discovery-campus="${escapeHtml(campus)}">
+        Ver anuncios de ${escapeHtml(campus)} &rarr;
+      </button>
+    </div>
+    <div class="discovery-grid">
+      ${recs
+        .map(
+          ({ eco, why }) => `
+        <article class="discovery-rec">
+          <div class="discovery-rec__top">
+            <span class="tag tag--neutral">${escapeHtml(eco.acceso)}</span>
+          </div>
+          <h3>${escapeHtml(eco.nombre)}</h3>
+          <p>${escapeHtml(eco.etiqueta)}</p>
+          <div class="discovery-rec__why">${escapeHtml(why)}</div>
+          <div class="discovery-rec__actions">
+            <button type="button" class="btn-sm btn-sm--dark" data-go-tab="ecosistema" data-eco-id="${escapeHtml(eco.id)}">
+              Ver en Ecosistema &rarr;
+            </button>
+          </div>
+        </article>
+      `
+        )
+        .join("")}
+    </div>
+  `;
+}
+
+function getGalleryVisibleCount() {
+  const track = document.getElementById("galeria-track");
+  if (!track) return 1;
+  const slide = track.querySelector(".gallery-slide");
+  if (!slide) return 1;
+  const slideWidth = slide.getBoundingClientRect().width;
+  if (!slideWidth) return 1;
+  const styles = window.getComputedStyle(track);
+  const gap = parseFloat(styles.columnGap || styles.gap || "0") || 0;
+  return Math.max(1, Math.min(state.galeria.length, Math.round((track.clientWidth + gap) / (slideWidth + gap))));
+}
+
+function renderGalleryDots() {
+  const dotsEl = document.getElementById("galeria-dots");
+  const total = state.galeria.length;
+  if (!dotsEl || !total) return;
+
+  const visibleCount = getGalleryVisibleCount();
+  const maxStartIdx = Math.max(0, total - visibleCount);
+  state.galleryVisibleCount = visibleCount;
+
+  const dotCount = maxStartIdx + 1;
+  dotsEl.innerHTML = Array.from({ length: dotCount }, (_, idx) => {
+    const label =
+      visibleCount > 1
+        ? `Ver fotos ${idx + 1} a ${Math.min(total, idx + visibleCount)}`
+        : `Ir a foto ${idx + 1}: ${state.galeria[idx]?.evento || ""}`;
+    return `
+      <button
+        type="button"
+        class="gallery-dot ${idx === 0 ? "is-active" : ""}"
+        data-gallery-dot="${idx}"
+        aria-label="${escapeHtml(label)}"
+      ></button>
+    `;
+  }).join("");
+}
+
 function getActiveGalleryIndex() {
   const track = document.getElementById("galeria-track");
   if (!track) return 0;
   const slides = Array.from(track.querySelectorAll(".gallery-slide"));
   if (!slides.length) return 0;
 
+  const visibleCount = getGalleryVisibleCount();
+  const maxStartIdx = Math.max(0, slides.length - visibleCount);
+
   let closestIdx = 0;
   let minDiff = Infinity;
   const currentLeft = track.scrollLeft;
-  slides.forEach((slide, idx) => {
-    const diff = Math.abs(slide.offsetLeft - currentLeft);
+  for (let idx = 0; idx <= maxStartIdx; idx += 1) {
+    const diff = Math.abs(slides[idx].offsetLeft - currentLeft);
     if (diff < minDiff) {
       minDiff = diff;
       closestIdx = idx;
     }
-  });
+  }
   return closestIdx;
 }
 
 function updateGalleryIndicator() {
   const track = document.getElementById("galeria-track");
   const counter = document.getElementById("gallery-counter");
-  const dots = document.querySelectorAll("#galeria-dots .gallery-dot");
   const total = state.galeria.length;
   if (!track || !total) return;
 
-  const activeIdx = getActiveGalleryIndex();
-  if (counter) {
-    counter.textContent = `${activeIdx + 1} / ${total}`;
+  const visibleCount = getGalleryVisibleCount();
+  if (visibleCount !== state.galleryVisibleCount) {
+    renderGalleryDots();
   }
+
+  const maxStartIdx = Math.max(0, total - visibleCount);
+  const activeIdx = Math.min(maxStartIdx, getActiveGalleryIndex());
+  const dots = document.querySelectorAll("#galeria-dots .gallery-dot");
+
+  if (counter) {
+    if (visibleCount > 1) {
+      const endIdx = Math.min(total, activeIdx + visibleCount);
+      counter.textContent = `${activeIdx + 1}–${endIdx} de ${total}`;
+    } else {
+      counter.textContent = `${activeIdx + 1} / ${total}`;
+    }
+  }
+
   dots.forEach((dot, idx) => {
     const isCurrent = idx === activeIdx;
     dot.classList.toggle("is-active", isCurrent);
@@ -920,26 +1112,29 @@ function scrollGalleryTo(index) {
   if (!track) return;
   const slides = Array.from(track.querySelectorAll(".gallery-slide"));
   if (!slides.length) return;
-  const safeIdx = ((index % slides.length) + slides.length) % slides.length;
+  const visibleCount = getGalleryVisibleCount();
+  const maxStartIdx = Math.max(0, slides.length - visibleCount);
+  const safeIdx = Math.max(0, Math.min(maxStartIdx, index));
   track.scrollTo({ left: slides[safeIdx].offsetLeft, behavior: "smooth" });
 }
 
 function scrollGalleryBy(delta) {
   const track = document.getElementById("galeria-track");
   if (!track || !state.galeria.length) return;
-  const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-  if (delta > 0 && track.scrollLeft >= maxScroll - 6) {
-    track.scrollTo({ left: 0, behavior: "smooth" });
-    return;
-  }
-  if (delta < 0 && track.scrollLeft <= 6) {
-    track.scrollTo({ left: maxScroll, behavior: "smooth" });
-    return;
-  }
   const slides = Array.from(track.querySelectorAll(".gallery-slide"));
   if (!slides.length) return;
+  const visibleCount = getGalleryVisibleCount();
+  const maxStartIdx = Math.max(0, slides.length - visibleCount);
   const currentIdx = getActiveGalleryIndex();
-  const nextIdx = Math.max(0, Math.min(slides.length - 1, currentIdx + delta));
+
+  let nextIdx = currentIdx + delta;
+  if (delta > 0 && currentIdx >= maxStartIdx) {
+    nextIdx = 0;
+  } else if (delta < 0 && currentIdx <= 0) {
+    nextIdx = maxStartIdx;
+  } else {
+    nextIdx = Math.max(0, Math.min(maxStartIdx, nextIdx));
+  }
   track.scrollTo({ left: slides[nextIdx].offsetLeft, behavior: "smooth" });
 }
 
@@ -983,18 +1178,7 @@ function renderGaleria() {
     )
     .join("");
 
-  dotsEl.innerHTML = state.galeria
-    .map(
-      (item, idx) => `
-      <button
-        type="button"
-        class="gallery-dot ${idx === 0 ? "is-active" : ""}"
-        data-gallery-dot="${idx}"
-        aria-label="Ir a foto ${idx + 1}: ${escapeHtml(item.evento)}"
-      ></button>
-    `
-    )
-    .join("");
+  renderGalleryDots();
 
   if (!track.dataset.bound) {
     track.dataset.bound = "true";
@@ -1397,7 +1581,7 @@ function renderFaq() {
   container.innerHTML = state.faq
     .map(
       (item, idx) => `
-      <div class="faq-item ${idx === 0 ? "is-open" : ""}">
+      <div class="faq-item ${idx === 0 ? "is-open" : ""}" data-faq-index="${idx}">
         <button type="button" class="faq-trigger" aria-expanded="${idx === 0}">
           <span>${escapeHtml(item.pregunta)}</span>
           <span class="faq-plus" aria-hidden="true">+</span>
@@ -1411,6 +1595,231 @@ function renderFaq() {
     `
     )
     .join("");
+}
+
+function buildGlobalSearchResults(query) {
+  const q = normalizeText(query.trim());
+  const results = [];
+
+  if (!q) {
+    state.anuncios.slice(0, 3).forEach((a) => {
+      results.push({
+        group: "Eventos recientes",
+        badge: "Evento",
+        title: a.titulo,
+        subtitle: `${a.fecha} · ${a.campus.join(" / ")}`,
+        action: () => {
+          switchTab("anuncios", { scroll: false });
+          openAnuncioModal(a);
+        }
+      });
+    });
+    state.ecosistema.slice(0, 3).forEach((eco) => {
+      results.push({
+        group: "Iniciativas del ecosistema",
+        badge: "Ecosistema",
+        title: eco.nombre,
+        subtitle: eco.etiqueta,
+        action: () => focusEcosystemCard(eco.id)
+      });
+    });
+    return results;
+  }
+
+  state.anuncios.forEach((a) => {
+    const hay = normalizeText([a.titulo, a.iniciativa, a.resumen, a.detalle, a.fecha, a.ubicacion, a.campus.join(" ")].join(" "));
+    if (hay.includes(q)) {
+      results.push({
+        group: "Anuncios y eventos",
+        badge: "Evento",
+        title: a.titulo,
+        subtitle: `${a.fecha} · ${a.campus.join(" / ")}`,
+        action: () => {
+          switchTab("anuncios", { scroll: false });
+          openAnuncioModal(a);
+        }
+      });
+    }
+  });
+
+  state.ecosistema.forEach((eco) => {
+    const hay = normalizeText([eco.nombre, eco.etiqueta, eco.acceso, eco.descripcion].join(" "));
+    if (hay.includes(q)) {
+      results.push({
+        group: "Iniciativas del ecosistema",
+        badge: "Ecosistema",
+        title: eco.nombre,
+        subtitle: eco.etiqueta,
+        action: () => focusEcosystemCard(eco.id)
+      });
+    }
+  });
+
+  state.faq.forEach((item, idx) => {
+    const hay = normalizeText([item.pregunta, item.respuesta].join(" "));
+    if (hay.includes(q)) {
+      results.push({
+        group: "Preguntas frecuentes",
+        badge: "FAQ",
+        title: item.pregunta,
+        subtitle: item.respuesta.slice(0, 90),
+        action: () => {
+          switchTab("faq", { scroll: false });
+          requestAnimationFrame(() => {
+            const el = document.querySelector(`[data-faq-index="${idx}"]`);
+            if (el) {
+              el.classList.add("is-open");
+              const trig = el.querySelector(".faq-trigger");
+              if (trig) trig.setAttribute("aria-expanded", "true");
+              el.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          });
+        }
+      });
+    }
+  });
+
+  (state.equipoData.equipo || []).forEach((m) => {
+    const roster = Array.isArray(m.miembros)
+      ? m.miembros.map((p) => `${p.cargo} ${p.nombre}`).join(" ")
+      : "";
+    const hay = normalizeText([m.nombre, m.rol, m.campus, m.descripcion, roster].join(" "));
+    if (hay.includes(q)) {
+      results.push({
+        group: "Equipo y aliados",
+        badge: "Equipo",
+        title: m.nombre,
+        subtitle: `${m.rol} · ${m.campus}`,
+        action: () => {
+          state.equipoSubtab = "equipo";
+          document.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.subtab === "equipo"));
+          renderEquipo();
+          switchTab("equipo");
+        }
+      });
+    }
+  });
+
+  (state.equipoData.aliados || []).forEach((al) => {
+    const hay = normalizeText([al.nombre, al.tipo, al.descripcion].join(" "));
+    if (hay.includes(q)) {
+      results.push({
+        group: "Equipo y aliados",
+        badge: "Aliado",
+        title: al.nombre,
+        subtitle: al.tipo || "Aliado estratégico",
+        action: () => {
+          state.equipoSubtab = "aliados";
+          document.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.subtab === "aliados"));
+          renderEquipo();
+          switchTab("equipo");
+        }
+      });
+    }
+  });
+
+  state.galeria.forEach((g, idx) => {
+    const hay = normalizeText([g.evento, g.alt].join(" "));
+    if (hay.includes(q)) {
+      results.push({
+        group: "Galería de recuerdos",
+        badge: "Foto",
+        title: g.evento,
+        subtitle: "Abrir en visor de recuerdos",
+        action: () => {
+          switchTab("inicio", { scroll: false });
+          openGalleryModal(idx);
+        }
+      });
+    }
+  });
+
+  return results.slice(0, 18);
+}
+
+function renderGlobalSearchResults(query = "") {
+  const box = document.getElementById("global-search-results");
+  if (!box) return;
+
+  const results = buildGlobalSearchResults(query);
+  state.globalSearch.results = results;
+  state.globalSearch.selectedIndex = 0;
+
+  if (!results.length) {
+    box.innerHTML = `<div class="search-empty">Sin coincidencias para "${escapeHtml(query.trim())}". Prueba con otra palabra (ej. Praga, Futbol, Kiu, CCM).</div>`;
+    return;
+  }
+
+  let lastGroup = "";
+  box.innerHTML = results
+    .map((res, idx) => {
+      const groupHtml =
+        res.group !== lastGroup
+          ? `<div class="search-group-label">${escapeHtml(res.group)}</div>`
+          : "";
+      lastGroup = res.group;
+      return `
+        ${groupHtml}
+        <button
+          type="button"
+          class="search-result-item ${idx === 0 ? "is-selected" : ""}"
+          data-search-result-idx="${idx}"
+          role="option"
+          aria-selected="${idx === 0}"
+        >
+          <span class="search-result-item__text">
+            <strong>${escapeHtml(res.title)}</strong>
+            <small>${escapeHtml(res.subtitle)}</small>
+          </span>
+          <span class="search-result-item__badge">${escapeHtml(res.badge)}</span>
+        </button>
+      `;
+    })
+    .join("");
+}
+
+function updateGlobalSearchSelection(nextIdx) {
+  const results = state.globalSearch.results;
+  if (!results.length) return;
+  const clamped = ((nextIdx % results.length) + results.length) % results.length;
+  state.globalSearch.selectedIndex = clamped;
+  document.querySelectorAll("[data-search-result-idx]").forEach((btn, idx) => {
+    const active = idx === clamped;
+    btn.classList.toggle("is-selected", active);
+    btn.setAttribute("aria-selected", String(active));
+    if (active) {
+      btn.scrollIntoView({ block: "nearest" });
+    }
+  });
+}
+
+function openGlobalSearch() {
+  const backdrop = document.getElementById("search-backdrop");
+  const input = document.getElementById("global-search-input");
+  if (!backdrop || !input) return;
+
+  backdrop.hidden = false;
+  document.body.classList.add("modal-open");
+  input.value = "";
+  renderGlobalSearchResults("");
+  requestAnimationFrame(() => input.focus());
+}
+
+function closeGlobalSearch() {
+  const backdrop = document.getElementById("search-backdrop");
+  if (!backdrop || backdrop.hidden) return;
+  backdrop.hidden = true;
+  const modalBackdrop = document.getElementById("modal-backdrop");
+  if (!modalBackdrop || modalBackdrop.hidden) {
+    document.body.classList.remove("modal-open");
+  }
+}
+
+function executeGlobalSearchResult(index) {
+  const res = state.globalSearch.results[index];
+  if (!res) return;
+  closeGlobalSearch();
+  res.action();
 }
 
 function formatCalendarDate(str, allDay) {
@@ -1904,8 +2313,62 @@ function bindGlobalEvents() {
     }
 
     if (e.target.closest("#theme-toggle")) {
-      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      const current = document.documentElement.dataset.theme || "light";
+      const next = THEMES[(THEMES.indexOf(current) + 1) % THEMES.length];
       applyTheme(next);
+      showToast(`Aspecto: ${THEME_META[next].label}`);
+      return;
+    }
+
+    if (e.target.closest("#open-search-btn")) {
+      openGlobalSearch();
+      return;
+    }
+
+    if (e.target.closest("#search-close-btn") || e.target.id === "search-backdrop") {
+      closeGlobalSearch();
+      return;
+    }
+
+    const searchResultBtn = e.target.closest("[data-search-result-idx]");
+    if (searchResultBtn) {
+      executeGlobalSearchResult(Number(searchResultBtn.dataset.searchResultIdx));
+      return;
+    }
+
+    const discCampus = e.target.closest("[data-disc-campus]");
+    if (discCampus) {
+      state.discovery.campus = discCampus.dataset.discCampus;
+      document.querySelectorAll("#discovery-campus .chip").forEach((c) => c.classList.toggle("is-active", c === discCampus));
+      renderDiscovery();
+      return;
+    }
+
+    const discStatus = e.target.closest("[data-disc-status]");
+    if (discStatus) {
+      state.discovery.status = discStatus.dataset.discStatus;
+      document.querySelectorAll("#discovery-status .chip").forEach((c) => c.classList.toggle("is-active", c === discStatus));
+      renderDiscovery();
+      return;
+    }
+
+    const discInterest = e.target.closest("[data-disc-interest]");
+    if (discInterest) {
+      state.discovery.interest = discInterest.dataset.discInterest;
+      document.querySelectorAll("#discovery-interest .chip").forEach((c) => c.classList.toggle("is-active", c === discInterest));
+      renderDiscovery();
+      return;
+    }
+
+    const discJump = e.target.closest("[data-discovery-campus]");
+    if (discJump) {
+      const targetCampus = discJump.dataset.discoveryCampus;
+      state.campus = targetCampus;
+      document.querySelectorAll("#campus-filters .chip").forEach((c) => {
+        c.classList.toggle("is-active", c.dataset.campus === targetCampus);
+      });
+      renderAnuncios();
+      switchTab("anuncios");
       return;
     }
 
@@ -2193,7 +2656,48 @@ function bindGlobalEvents() {
     renderAnuncios();
   });
 
+  const globalSearchInput = document.getElementById("global-search-input");
+  if (globalSearchInput) {
+    globalSearchInput.addEventListener("input", (e) => {
+      renderGlobalSearchResults(e.target.value);
+    });
+  }
+
   document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      const searchBackdrop = document.getElementById("search-backdrop");
+      if (searchBackdrop && !searchBackdrop.hidden) {
+        closeGlobalSearch();
+      } else {
+        openGlobalSearch();
+      }
+      return;
+    }
+
+    const searchBackdrop = document.getElementById("search-backdrop");
+    if (searchBackdrop && !searchBackdrop.hidden) {
+      if (e.key === "Escape") {
+        closeGlobalSearch();
+        return;
+      }
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        updateGlobalSearchSelection(state.globalSearch.selectedIndex + 1);
+        return;
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        updateGlobalSearchSelection(state.globalSearch.selectedIndex - 1);
+        return;
+      }
+      if (e.key === "Enter") {
+        e.preventDefault();
+        executeGlobalSearchResult(state.globalSearch.selectedIndex);
+        return;
+      }
+    }
+
     if (e.key === "Escape") {
       const backdrop = document.getElementById("modal-backdrop");
       if (backdrop && !backdrop.hidden) {
