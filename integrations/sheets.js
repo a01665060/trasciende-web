@@ -10,8 +10,8 @@
  */
 
 export const SHEETS_CONFIG = {
-  enabled: false,
-  csvUrl: "",
+  enabled: true,
+  csvUrl: "https://docs.google.com/spreadsheets/d/1F5rl5fIU1ZTbYiPyhktW2GVQYiKmKHDZLvluGa_bSQ4/gviz/tq?tqx=out:csv",
   mode: "replace", // "replace" usa la hoja en lugar de anuncios.json; "merge" combina ambos por id
   timeoutMs: 6000
 };
@@ -125,6 +125,9 @@ function mapRowToAnuncio(obj, idx) {
     true
   );
 
+  const rawMes = (obj.mesetiqueta || obj.mes_etiqueta || obj.mes || "").trim() || "Próximamente";
+  const mesEtiqueta = rawMes.charAt(0).toUpperCase() + rawMes.slice(1);
+
   const item = {
     id: (obj.id || "").trim() || slugifyId(titulo, idx),
     titulo,
@@ -132,7 +135,7 @@ function mapRowToAnuncio(obj, idx) {
     campus: splitCampus(obj.campus),
     generacion: (obj.generacion || "").trim() || "Todas",
     fecha: (obj.fecha || "").trim() || "Próximamente",
-    mesEtiqueta: (obj.mesetiqueta || obj.mes_etiqueta || obj.mes || "").trim() || "Próximamente",
+    mesEtiqueta,
     categoria: (obj.categoria || "").trim() || "Evento",
     destacado: parseBool(obj.destacado, false),
     urgente: parseBool(obj.urgente, false),
