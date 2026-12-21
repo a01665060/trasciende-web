@@ -46,5 +46,47 @@
     "evento": "Torneo de Futbol (Porras)",
     "imagen": "./assets/galeria/torneo-futbol-porras.jpg",
     "alt": "Porra apoyando al equipo en el Torneo de Futbol Trasciende"
+  },
+  {
+    "id": "intercambio-colombia-campus",
+    "evento": "Intercambio en Colombia · Campus EAFIT",
+    "imagen": "./assets/galeria/intercambio-colombia-campus.jpg",
+    "alt": "Estudiantes de Trasciende durante el Intercambio en Colombia en los jardines del campus"
+  },
+  {
+    "id": "intercambio-colombia-clausura",
+    "evento": "Clausura en EAFIT · Intercambio en Colombia",
+    "imagen": "./assets/galeria/intercambio-colombia-clausura.jpg",
+    "alt": "Entrega de constancias en EAFIT al cierre del Intercambio en Colombia"
+  },
+  {
+    "id": "mexico-trasciende-anzures",
+    "evento": "Fernando Anzures · México Trasciende",
+    "imagen": "./assets/galeria/mexico-trasciende-anzures.jpg",
+    "alt": "Fernando Anzures durante su conferencia en México Trasciende"
+  },
+  {
+    "id": "mexico-trasciende-galindo",
+    "evento": "Gerardo Galindo · México Trasciende",
+    "imagen": "./assets/galeria/mexico-trasciende-galindo.jpg",
+    "alt": "Gerardo Galindo en el escenario de México Trasciende"
+  },
+  {
+    "id": "semana-tec-veracruz-tapete",
+    "evento": "Veracruz Ciudad Heroica · Semana Tec",
+    "imagen": "./assets/galeria/semana-tec-veracruz-tapete.jpg",
+    "alt": "Tapete colorido en las calles de Veracruz durante la Semana Tec"
+  },
+  {
+    "id": "semana-tec-veracruz-marina",
+    "evento": "Visita a la Marina · Semana Tec Veracruz",
+    "imagen": "./assets/galeria/semana-tec-veracruz-marina.jpg",
+    "alt": "Estudiantes junto a cadetes y aeronave de exhibición en Veracruz"
+  },
+  {
+    "id": "semana-tec-veracruz-atardecer",
+    "evento": "Atardecer en Veracruz · Semana Tec",
+    "imagen": "./assets/galeria/semana-tec-veracruz-atardecer.jpg",
+    "alt": "Silueta de embarcación al atardecer durante la Semana Tec Veracruz"
   }
 ]

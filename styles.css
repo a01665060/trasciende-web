@@ -45,7 +45,7 @@
   --radius-pill: 999px;
   --max-width: 1140px;
   --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: "Bricolage Grotesque", "DM Sans", sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
 }
 
 html[data-theme="trasciende"] {
@@ -83,10 +83,6 @@ html[data-theme="trasciende"] {
   --toast-text: #120c26;
   --success-bg: rgba(47, 160, 221, 0.2);
   --success-text: #7fd4ff;
-}
-
-html[data-theme="trasciende"] .editorial-card--dark {
-  background: var(--dark-card-bg);
 }
 
 html[data-theme="trasciende"] .urgent-banner {
@@ -207,8 +203,9 @@ body.modal-open {
 h1, h2, h3 {
   font-family: var(--font-display);
   margin: 0;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   line-height: 1.15;
+  font-variation-settings: "SOFT" 40;
 }
 
 p {
@@ -588,9 +585,101 @@ html[data-theme="contrast"] .theme-icon--contrast {
   margin-top: 32px;
 }
 
+/* ==================== ENCABEZADO CON FOTO DE FONDO ==================== */
+.section-banner {
+  position: relative;
+  padding: 28px 22px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background-color: #1f1b18;
+  background-image:
+    linear-gradient(105deg, rgba(22, 18, 15, 0.88) 0%, rgba(22, 18, 15, 0.68) 58%, rgba(22, 18, 15, 0.48) 100%),
+    var(--banner-img);
+  background-size: cover;
+  background-position: var(--banner-pos, center);
+  color: #ffffff;
+}
+
+.section-banner .eyebrow {
+  color: #ffd6a5;
+}
+
+.section-banner h1,
+.section-banner h2 {
+  color: #ffffff;
+}
+
+.section-banner .section-sub {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+html[data-theme="trasciende"] .section-banner {
+  background-color: #0c0919;
+  background-image:
+    linear-gradient(105deg, rgba(12, 9, 25, 0.9) 0%, rgba(76, 51, 138, 0.72) 60%, rgba(217, 52, 99, 0.5) 100%),
+    var(--banner-img);
+}
+
+html[data-theme="trasciende"] .section-banner .eyebrow {
+  color: #ffb8d0;
+}
+
+html[data-theme="contrast"] .section-banner {
+  background: #000000 !important;
+  background-image: none !important;
+  border: 2px solid #ffffff;
+}
+
+html[data-theme="contrast"] .section-banner .eyebrow {
+  color: #ffd60a;
+}
+
+.modal-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.modal-gallery a {
+  display: block;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.modal-gallery img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* ==================== HERO ==================== */
 .hero {
-  padding: 16px 0 24px;
+  padding: 26px 20px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background-color: var(--card-bg);
+  background-image:
+    linear-gradient(110deg, rgba(250, 247, 242, 0.95) 0%, rgba(250, 247, 242, 0.86) 58%, rgba(250, 247, 242, 0.72) 100%),
+    url('./assets/galeria/intercambio-colombia-campus.jpg');
+  background-size: cover;
+  background-position: center 45%;
+}
+
+html[data-theme="trasciende"] .hero {
+  background-image:
+    linear-gradient(110deg, rgba(12, 9, 25, 0.94) 0%, rgba(21, 16, 41, 0.84) 58%, rgba(33, 21, 72, 0.68) 100%),
+    url('./assets/galeria/intercambio-colombia-campus.jpg');
+}
+
+html[data-theme="contrast"] .hero {
+  background: #000000 !important;
+  background-image: none !important;
+  border: 2px solid #ffffff;
 }
 
 .hero h1 {
@@ -849,9 +938,29 @@ html[data-theme="contrast"] .theme-icon--contrast {
 }
 
 .editorial-card--dark {
-  background: var(--dark-card-bg);
+  background-color: #1c1612;
+  background-image:
+    linear-gradient(135deg, rgba(28, 22, 18, 0.88) 0%, rgba(28, 22, 18, 0.72) 55%, rgba(28, 22, 18, 0.56) 100%),
+    url('./assets/galeria/semana-tec-veracruz-atardecer.jpg');
+  background-size: cover;
+  background-position: center 55%;
   border: 1px solid var(--dark-card-border);
   color: #ffffff;
+}
+
+html[data-theme="trasciende"] .editorial-card--dark {
+  background-color: #151029;
+  background-image:
+    linear-gradient(135deg, rgba(33, 21, 72, 0.88) 0%, rgba(91, 34, 93, 0.72) 58%, rgba(143, 42, 87, 0.56) 100%),
+    url('./assets/galeria/semana-tec-veracruz-atardecer.jpg');
+  background-size: cover;
+  background-position: center 55%;
+}
+
+html[data-theme="contrast"] .editorial-card--dark {
+  background: #000000 !important;
+  background-image: none !important;
+  border: 2px solid #ffd60a;
 }
 
 .editorial-card--dark h2 {
@@ -2690,12 +2799,13 @@ html[data-theme="contrast"] .theme-icon--contrast {
     grid-template-columns: 1.05fr 0.95fr;
     align-items: center;
     gap: 28px;
-    padding: 32px 36px;
+    padding: 36px 40px;
     border-radius: var(--radius-lg);
     border: 1px solid var(--border);
-    background-color: var(--card-bg);
-    background-image: radial-gradient(var(--hero-dot) 1px, transparent 1px);
-    background-size: 20px 20px;
+  }
+
+  .section-banner {
+    padding: 36px 32px;
   }
 
   .hero__orbital {

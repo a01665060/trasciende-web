@@ -5,8 +5,8 @@
     "etiqueta": "Punto Eje · Todas las carreras",
     "acceso": "Por invitación y postulación",
     "descripcion": "Es el corazón del ecosistema. Aquí se concentra la mayor cantidad de actividades sobre liderazgo, vivencia, aprendizaje y desarrollo integral para estudiantes destacados de todas las carreras.",
-    "imagen": "./assets/galeria/reto-emprendimiento.jpg",
-    "imagenPos": "center 22%",
+    "imagen": "./assets/galeria/intercambio-colombia-campus.jpg",
+    "imagenPos": "center 45%",
     "kiuIntegrado": true,
     "gridSpan": "span-8",
     "tema": "dark",
@@ -23,6 +23,8 @@
     "etiqueta": "Exclusivo Ingeniería",
     "acceso": "Por invitación",
     "descripcion": "Comparte la esencia formativa del Programa Trasciende, pero está diseñado específicamente para estudiantes destacados de carreras de Ingeniería.",
+    "imagen": "./assets/galeria/semana-tec-veracruz-marina.jpg",
+    "imagenPos": "center 45%",
     "kiuIntegrado": false,
     "gridSpan": "span-4",
     "tema": "light"
@@ -51,6 +53,8 @@
     "etiqueta": "Embajadores Oficiales",
     "acceso": "Selección de alumnos activos",
     "descripcion": "Selección de estudiantes con participación destacada en el Programa Trasciende que fungen como un símil de los Embajadores Tec, dedicados específicamente a representar y difundir Trasciende.",
+    "imagen": "./assets/galeria/mexico-trasciende-galindo.jpg",
+    "imagenPos": "center 35%",
     "kiuIntegrado": true,
     "gridSpan": "span-4",
     "tema": "light"

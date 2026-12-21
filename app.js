@@ -2726,6 +2726,21 @@ function bindGlobalEvents() {
           </a>
         `
         : "";
+      const galleryHtml = Array.isArray(inf.galeria) && inf.galeria.length
+        ? `
+          <div class="modal-gallery">
+            ${inf.galeria
+              .map(
+                (photo) => `
+              <a href="${escapeHtml(photo.imagen)}" target="_blank" rel="noopener noreferrer">
+                <img src="${escapeHtml(photo.imagen)}" alt="${escapeHtml(photo.alt || inf.titulo)}" loading="lazy" />
+              </a>
+            `
+              )
+              .join("")}
+          </div>
+        `
+        : "";
       const pdfBtn = inf.pdfUrl
         ? `<a class="btn btn--primary" href="${escapeHtml(inf.pdfUrl)}" target="_blank" rel="noopener noreferrer">Descargar PDF</a>`
         : "";
@@ -2737,6 +2752,7 @@ function bindGlobalEvents() {
           ${metricsHtml}
           ${detailsHtml}
           <p>${escapeHtml(inf.resumen)}</p>
+          ${galleryHtml}
           ${ponentesHtml}
         `,
         footerHtml: `
