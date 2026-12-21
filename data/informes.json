@@ -8,6 +8,8 @@
     "campus": "Campus Ciudad de México (CCM)",
     "sede": "Carpa de Eventos · Campus Ciudad de México (CCM)",
     "organizador": "Grupo Estudiantil Trasciende",
+    "imagen": "./assets/galeria/mexico-trasciende.jpg",
+    "imagenPos": "center 40%",
     "resumen": "Encuentro organizado por el Grupo Estudiantil Trasciende el sábado 21 de noviembre de 2026 en la Carpa de Eventos de Campus CCM, que reunió a más de 600 asistentes con 5 ponentes referentes en finanzas, ciberseguridad, negocios, deporte y liderazgo.",
     "metricas": [
       "+600 asistentes",

@@ -711,10 +711,25 @@ function createAnuncioCard(item) {
   const pdfBtn = item.pdfUrl
     ? `<a class="btn-sm" href="${escapeHtml(item.pdfUrl)}" target="_blank" rel="noopener noreferrer">PDF</a>`
     : "";
+  const coverUrl = String(item.imagen || item.flyerUrl || "").trim();
+  const coverHtml = coverUrl
+    ? `
+      <div class="card__cover">
+        <img
+          src="${escapeHtml(coverUrl)}"
+          alt="${escapeHtml(item.titulo)}"
+          ${item.imagenPos ? `style="object-position: ${escapeHtml(item.imagenPos)};"` : ""}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    `
+    : "";
   const safeId = escapeHtml(item.id);
 
   return `
     <article class="card">
+      ${coverHtml}
       <div class="card__meta">
         <span class="tag">${escapeHtml(item.iniciativa)}</span>
         <span class="tag ${kiuClass}">${escapeHtml(item.kiuLabel)}</span>
@@ -1423,7 +1438,7 @@ function renderEcosistema() {
           ? `<div id="adn-player" class="adn-player"></div>${linksHtml ? `<div class="eco-card__foot">${linksHtml}</div>` : ""}`
           : item.id === "kiu"
           ? `<div class="eco-card__foot">
-               <span>Solo Programa Trasciende</span>
+               <span>Solo Programa Trasciende CCM</span>
                <div class="eco-card__actions">
                  ${linksHtml}
                  <button type="button" class="btn-sm btn-sm--dark" data-open-kiu="true">Cómo funciona Kiu</button>
@@ -1434,10 +1449,25 @@ function renderEcosistema() {
                ${linksHtml}
              </div>`;
 
+      const mediaHtml = item.imagen
+        ? `
+          <div class="eco-card__media">
+            <img
+              src="${escapeHtml(item.imagen)}"
+              alt="${escapeHtml(item.nombre)}"
+              ${item.imagenPos ? `style="object-position: ${escapeHtml(item.imagenPos)};"` : ""}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        `
+        : "";
+
       const safeId = escapeHtml(item.id);
 
       return `
         <article id="eco-${safeId}" data-eco-card="${safeId}" class="eco-card ${themeClass} ${escapeHtml(item.gridSpan)}">
+          ${mediaHtml}
           <span class="eco-card__tag">${escapeHtml(item.etiqueta)}</span>
           <h2 class="eco-card__title">${escapeHtml(item.nombre)}</h2>
           <p class="eco-card__desc">${escapeHtml(item.descripcion)}</p>
@@ -1569,8 +1599,23 @@ function renderInformes() {
 
   container.innerHTML = filtered
     .map(
-      (inf) => `
+      (inf) => {
+        const coverHtml = inf.imagen
+          ? `
+            <div class="card__cover">
+              <img
+                src="${escapeHtml(inf.imagen)}"
+                alt="${escapeHtml(inf.titulo)}"
+                ${inf.imagenPos ? `style="object-position: ${escapeHtml(inf.imagenPos)};"` : ""}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          `
+          : "";
+        return `
       <article class="card">
+        ${coverHtml}
         <div class="card__meta">
           <span class="tag">${escapeHtml(inf.periodo)}</span>
           <span class="tag tag--neutral">${escapeHtml(inf.campus)}</span>
@@ -1587,7 +1632,8 @@ function renderInformes() {
           </div>
         </div>
       </article>
-    `
+    `;
+      }
     )
     .join("");
 }
@@ -2668,6 +2714,18 @@ function bindGlobalEvents() {
       ]
         .filter(Boolean)
         .join("");
+      const coverHtml = inf.imagen
+        ? `
+          <a class="modal-flyer" href="${escapeHtml(inf.imagen)}" target="_blank" rel="noopener noreferrer">
+            <img
+              src="${escapeHtml(inf.imagen)}"
+              alt="${escapeHtml(inf.titulo)}"
+              ${inf.imagenPos ? `style="object-position: ${escapeHtml(inf.imagenPos)};"` : ""}
+              loading="lazy"
+            />
+          </a>
+        `
+        : "";
       const pdfBtn = inf.pdfUrl
         ? `<a class="btn btn--primary" href="${escapeHtml(inf.pdfUrl)}" target="_blank" rel="noopener noreferrer">Descargar PDF</a>`
         : "";
@@ -2675,6 +2733,7 @@ function bindGlobalEvents() {
         eyebrow: `${inf.periodo} · ${inf.campus}`,
         title: inf.titulo,
         bodyHtml: `
+          ${coverHtml}
           ${metricsHtml}
           ${detailsHtml}
           <p>${escapeHtml(inf.resumen)}</p>
