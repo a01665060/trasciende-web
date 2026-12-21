@@ -117,8 +117,7 @@ function applyTheme(theme) {
     toggle.setAttribute("title", `Aspecto actual: ${meta.label} · Click para cambiar`);
     const label = toggle.querySelector(".theme-toggle__label");
     if (label) {
-      const nextTheme = THEMES[(THEMES.indexOf(normalized) + 1) % THEMES.length];
-      label.textContent = THEME_META[nextTheme].label;
+      label.textContent = meta.label;
     }
   }
 }
@@ -696,10 +695,20 @@ function initScrollHints() {
   requestAnimationFrame(updateScrollHints);
 }
 
+function formatKiuTag(item) {
+  const raw = String(item.kiuLabel || "").trim();
+  const ini = String(item.iniciativa || "").trim();
+  if (!raw || !ini) return raw;
+  const escapedIni = ini.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const stripped = raw.replace(new RegExp(`^${escapedIni}\\s*[·\\-–:]\\s*`, "i"), "").trim();
+  return stripped || raw;
+}
+
 function createAnuncioCard(item) {
   const isSaved = state.savedIds.includes(item.id);
   const campusText = item.campus.join(" · ");
   const kiuClass = item.kiuPoints ? "tag--kiu" : "tag--neutral";
+  const kiuTagText = formatKiuTag(item);
   const specificGens = getGeneracionesList(item).filter((g) => g !== "Todas");
   const genTag = specificGens.length
     ? `<span class="tag tag--gen">Solo ${escapeHtml(specificGens.join(" / "))}</span>`
@@ -732,7 +741,7 @@ function createAnuncioCard(item) {
       ${coverHtml}
       <div class="card__meta">
         <span class="tag">${escapeHtml(item.iniciativa)}</span>
-        <span class="tag ${kiuClass}">${escapeHtml(item.kiuLabel)}</span>
+        <span class="tag ${kiuClass}">${escapeHtml(kiuTagText)}</span>
       </div>
       <h3 class="card__title">${escapeHtml(item.titulo)}</h3>
       <p class="card__desc">${escapeHtml(item.resumen)}</p>
@@ -762,6 +771,7 @@ function createTimelineItem(item) {
   const isSaved = state.savedIds.includes(item.id);
   const campusText = item.campus.join(" · ");
   const kiuClass = item.kiuPoints ? "tag--kiu" : "tag--neutral";
+  const kiuTagText = formatKiuTag(item);
   const specificGens = getGeneracionesList(item).filter((g) => g !== "Todas");
   const genTag = specificGens.length
     ? `<span class="tag tag--gen">Solo ${escapeHtml(specificGens.join(" / "))}</span>`
@@ -791,7 +801,7 @@ function createTimelineItem(item) {
         <h3 class="card__title">${escapeHtml(item.titulo)}</h3>
         <p class="card__desc">${escapeHtml(item.resumen)}</p>
         <div class="card__meta">
-          <span class="tag ${kiuClass}">${escapeHtml(item.kiuLabel)}</span>
+          <span class="tag ${kiuClass}">${escapeHtml(kiuTagText)}</span>
           <span class="tag tag--neutral">${escapeHtml(campusText)}</span>
           <span class="tag tag--neutral">${escapeHtml(item.ubicacion)}</span>
         </div>
@@ -1573,6 +1583,7 @@ function togglePlayback(forceState) {
 function renderInformes() {
   const container = document.getElementById("informes-list");
   if (!state.informes.length) {
+    container.classList.remove("cards-grid--single");
     container.innerHTML = `
       <article class="card">
         <div class="card__meta">
@@ -1596,6 +1607,8 @@ function renderInformes() {
   const filtered = state.informes.filter(
     (inf) => state.informesAnio === "Todos" || inf.anio === state.informesAnio
   );
+  const isSingle = filtered.length === 1;
+  container.classList.toggle("cards-grid--single", isSingle);
 
   container.innerHTML = filtered
     .map(
@@ -1614,21 +1627,23 @@ function renderInformes() {
           `
           : "";
         return `
-      <article class="card">
+      <article class="card ${isSingle ? "card--featured-row" : ""}">
         ${coverHtml}
-        <div class="card__meta">
-          <span class="tag">${escapeHtml(inf.periodo)}</span>
-          <span class="tag tag--neutral">${escapeHtml(inf.campus)}</span>
-        </div>
-        <h3 class="card__title">${escapeHtml(inf.titulo)}</h3>
-        <p class="card__desc">${escapeHtml(inf.resumen)}</p>
-        <div class="card__meta">
-          ${inf.metricas.map((m) => `<span class="tag tag--kiu">${escapeHtml(m)}</span>`).join("")}
-        </div>
-        <div class="card__footer">
-          <span class="card__date">${escapeHtml(inf.organizador || "Informe de actividades")}</span>
-          <div class="card__actions">
-            <button type="button" class="btn-sm btn-sm--dark" data-informe-id="${escapeHtml(inf.id)}">Ver informe</button>
+        <div class="card__content">
+          <div class="card__meta">
+            <span class="tag">${escapeHtml(inf.periodo)}</span>
+            <span class="tag tag--neutral">${escapeHtml(inf.campus)}</span>
+          </div>
+          <h3 class="card__title">${escapeHtml(inf.titulo)}</h3>
+          <p class="card__desc">${escapeHtml(inf.resumen)}</p>
+          <div class="card__meta">
+            ${inf.metricas.map((m) => `<span class="tag tag--kiu">${escapeHtml(m)}</span>`).join("")}
+          </div>
+          <div class="card__footer">
+            <span class="card__date">${escapeHtml(inf.organizador || "Informe de actividades")}</span>
+            <div class="card__actions">
+              <button type="button" class="btn-sm btn-sm--dark" data-informe-id="${escapeHtml(inf.id)}">Ver informe</button>
+            </div>
           </div>
         </div>
       </article>

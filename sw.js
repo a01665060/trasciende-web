@@ -1,4 +1,4 @@
-const CACHE_NAME = "trasciende-v5";
+const CACHE_NAME = "trasciende-v6";
 const CORE_ASSETS = [
   "./",
   "./index.html",

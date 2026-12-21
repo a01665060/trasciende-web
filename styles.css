@@ -594,7 +594,7 @@ html[data-theme="contrast"] .theme-icon--contrast {
   border: 1px solid var(--border);
   background-color: #1f1b18;
   background-image:
-    linear-gradient(105deg, rgba(22, 18, 15, 0.88) 0%, rgba(22, 18, 15, 0.68) 58%, rgba(22, 18, 15, 0.48) 100%),
+    linear-gradient(105deg, rgba(20, 16, 13, 0.84) 0%, rgba(20, 16, 13, 0.7) 58%, rgba(20, 16, 13, 0.58) 100%),
     var(--banner-img);
   background-size: cover;
   background-position: var(--banner-pos, center);
@@ -664,16 +664,16 @@ html[data-theme="contrast"] .section-banner .eyebrow {
   border: 1px solid var(--border);
   background-color: var(--card-bg);
   background-image:
-    linear-gradient(110deg, rgba(250, 247, 242, 0.95) 0%, rgba(250, 247, 242, 0.86) 58%, rgba(250, 247, 242, 0.72) 100%),
-    url('./assets/galeria/intercambio-colombia-campus.jpg');
-  background-size: cover;
-  background-position: center 45%;
+    radial-gradient(var(--hero-dot) 1px, transparent 1px),
+    linear-gradient(135deg, var(--card-bg) 0%, var(--surface) 100%);
+  background-size: 20px 20px, 100% 100%;
 }
 
 html[data-theme="trasciende"] .hero {
   background-image:
-    linear-gradient(110deg, rgba(12, 9, 25, 0.94) 0%, rgba(21, 16, 41, 0.84) 58%, rgba(33, 21, 72, 0.68) 100%),
-    url('./assets/galeria/intercambio-colombia-campus.jpg');
+    radial-gradient(var(--hero-dot) 1px, transparent 1px),
+    linear-gradient(135deg, #130e26 0%, #1d1538 100%);
+  background-size: 20px 20px, 100% 100%;
 }
 
 html[data-theme="contrast"] .hero {
@@ -1641,13 +1641,12 @@ html[data-theme="contrast"] .editorial-card--dark {
 
 .card__footer {
   margin-top: auto;
-  padding-top: 8px;
+  padding-top: 10px;
   border-top: 1px solid var(--border);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: stretch;
   gap: 10px;
-  flex-wrap: wrap;
 }
 
 .card__date {
@@ -1659,6 +1658,8 @@ html[data-theme="contrast"] .editorial-card--dark {
 .card__actions {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .btn-sm {
@@ -2759,9 +2760,23 @@ html[data-theme="contrast"] .editorial-card--dark {
   }
 
   .filters-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 12px 24px;
+    align-items: end;
+  }
+
+  .filters-panel .filter-group:nth-child(1) {
+    order: 1;
+  }
+
+  .filters-panel .filter-group:nth-child(3) {
+    order: 2;
+  }
+
+  .filters-panel .filter-group:nth-child(2) {
+    order: 3;
+    grid-column: 1 / -1;
   }
 
   .theme-toggle {
@@ -2954,6 +2969,31 @@ html[data-theme="contrast"] .editorial-card--dark {
   .cards-grid {
     grid-template-columns: repeat(3, 1fr);
     gap: 18px;
+  }
+
+  .cards-grid.cards-grid--single {
+    grid-template-columns: 1fr;
+  }
+
+  .card--featured-row {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 24px;
+    align-items: stretch;
+    padding: 22px;
+  }
+
+  .card--featured-row .card__cover {
+    margin: 0;
+    height: 100%;
+    min-height: 290px;
+    aspect-ratio: auto;
+  }
+
+  .card--featured-row .card__content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
 
   .gallery-track {

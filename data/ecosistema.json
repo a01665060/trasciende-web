@@ -23,8 +23,6 @@
     "etiqueta": "Exclusivo Ingeniería",
     "acceso": "Por invitación",
     "descripcion": "Comparte la esencia formativa del Programa Trasciende, pero está diseñado específicamente para estudiantes destacados de carreras de Ingeniería.",
-    "imagen": "./assets/galeria/semana-tec-veracruz-marina.jpg",
-    "imagenPos": "center 45%",
     "kiuIntegrado": false,
     "gridSpan": "span-4",
     "tema": "light"
